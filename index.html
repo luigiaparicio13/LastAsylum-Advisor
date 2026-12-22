@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d17">
+  <title>Last Asylum Advisor — Guía Viva F2P &amp; Alianza</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              tactical: { 950: '#080d17', 900: '#0f172a', 800: '#142039', 700: '#1e2f4d' },
+              amber: { 450: '#f59e0b' },
+              emerald: { 450: '#10b981' }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg:#080d17; --panel:#0f172a; --line:#1e2f4d; --amber:#f59e0b; --green:#10b981; }
+    * { scrollbar-color:#334155 #0b1220; }
+    body { background:var(--bg); color:#e2e8f0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .panel { background:linear-gradient(145deg,rgba(15,23,42,.98),rgba(10,17,31,.98)); border:1px solid var(--line); }
+    .field { width:100%; min-width:5rem; border:1px solid #263752; border-radius:.55rem; background:#0a1221; color:#e2e8f0; padding:.55rem .65rem; outline:none; }
+    .field:focus { border-color:#f59e0b; box-shadow:0 0 0 2px #f59e0b22; }
+    .field:disabled { opacity:.78; cursor:not-allowed; background:#101a2b; }
+    .field-sm { padding:.42rem .5rem; font-size:.82rem; }
+    .nav-btn { white-space:nowrap; border:1px solid transparent; border-radius:.65rem; padding:.62rem .85rem; color:#94a3b8; transition:.15s; }
+    .nav-btn:hover { background:#142039; color:#e2e8f0; }
+    .nav-btn.active { color:#fbbf24; border-color:#7c5010; background:#f59e0b12; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; border:1px solid #2a3c59; border-radius:.6rem; padding:.58rem .82rem; background:#111c30; color:#dbeafe; font-size:.84rem; font-weight:650; transition:.15s; }
+    .btn:hover { border-color:#496184; background:#172641; }
+    .btn-amber { color:#1b1304; background:#f59e0b; border-color:#f59e0b; }
+    .btn-amber:hover { background:#fbbf24; }
+    .btn-green { color:#052e24; background:#10b981; border-color:#10b981; }
+    .btn-danger { color:#fecaca; border-color:#7f1d1d; background:#450a0a55; }
+    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:.8rem; }
+    table { width:100%; border-collapse:collapse; }
+    th { position:sticky; top:0; z-index:1; background:#121e33; color:#94a3b8; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; text-align:left; }
+    th,td { padding:.7rem; border-bottom:1px solid #1e2b42; vertical-align:middle; }
+    tr:last-child td { border-bottom:0; }
+    .tag { display:inline-flex; border:1px solid #34445e; border-radius:999px; padding:.2rem .55rem; color:#cbd5e1; font-size:.72rem; white-space:nowrap; }
+    .tag-amber { color:#fbbf24; border-color:#80590f; background:#f59e0b10; }
+    .tag-green { color:#6ee7b7; border-color:#12634d; background:#10b98112; }
+    .tag-red { color:#fca5a5; border-color:#7f3434; background:#ef444410; }
+    .muted { color:#94a3b8; }
+    .section-title { color:#f8fafc; font-size:1.04rem; font-weight:750; }
+    .subtle { color:#94a3b8; font-size:.82rem; line-height:1.5; }
+    .progress { height:.45rem; border-radius:99px; background:#1e293b; overflow:hidden; }
+    .progress > span { display:block; height:100%; background:linear-gradient(90deg,#f59e0b,#10b981); border-radius:99px; }
+    .mission-row + .mission-row { border-top:1px solid #1e2b42; }
+    .tab-panel[hidden] { display:none; }
+    #toast { position:fixed; right:1rem; bottom:1rem; z-index:80; max-width:min(28rem,calc(100vw - 2rem)); }
+    .overlay { position:fixed; inset:0; display:grid; place-items:center; z-index:70; padding:1rem; background:#020617cc; backdrop-filter:blur(5px); }
+    .modal-card { width:min(42rem,100%); max-height:90vh; overflow:auto; }
+    [data-edit-only] { }
+    .hidden { display:none !important; }
+    @media (max-width:640px) {
+      th,td { padding:.55rem; }
+      .compact-card { padding:1rem; }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="mx-auto max-w-[1600px] px-3 pb-12 sm:px-6 lg:px-8">
+    <header class="sticky top-0 z-30 -mx-3 border-b border-tactical-700 bg-[#080d17ee] px-3 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="grid h-10 w-10 place-items-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-lg text-amber-300">✦</div>
+          <div>
+            <h1 class="text-sm font-extrabold tracking-wide text-slate-100 sm:text-base">LAST ASYLUM <span class="text-amber-400">ADVISOR</span></h1>
+            <p class="text-[.68rem] tracking-[.14em] text-slate-500">GUÍA VIVA F2P &amp; ALIANZA</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="modeBadge" class="tag tag-green">Alianza</span>
+          <button id="modeToggle" class="btn" type="button">Admin (editor)</button>
+          <button id="changePinBtn" class="btn hidden" type="button">Cambiar PIN</button>
+          <button id="exportBtn" class="btn" type="button">Exportar JSON</button>
+          <button id="importBtn" class="btn" type="button">Importar JSON</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </header>
+
+    <div id="readBanner" class="mt-4 hidden rounded-lg border border-emerald-800/70 bg-emerald-950/30 px-4 py-3 text-sm text-emerald-200">
+      Modo Alianza: solo lectura. Puedes consultar y copiar la guía; los datos no se pueden modificar.
+    </div>
+
+    <nav id="tabs" class="mt-5 flex gap-1 overflow-x-auto border-b border-tactical-700 pb-2" aria-label="Secciones">
+      <button class="nav-btn active" data-tab="dashboard">Resumen &amp; Motor IA</button>
+      <button class="nav-btn" data-tab="buildings">Edificios</button>
+      <button class="nav-btn" data-tab="research">Investigación</button>
+      <button class="nav-btn" data-tab="heroes">Héroes (29)</button>
+      <button class="nav-btn" data-tab="inventory">Inventario y Aceleradores</button>
+      <button class="nav-btn" data-tab="alliance">Días de Alianza</button>
+      <button class="nav-btn" data-tab="shops">Tiendas y Divisas</button>
+      <button class="nav-btn" data-tab="guide">Guía Alianza</button>
+    </nav>
+
+    <main class="mt-5 space-y-6">
+      <section id="tab-dashboard" class="tab-panel space-y-6">
+        <div id="kpis" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"></div>
+        <div class="grid gap-5 xl:grid-cols-[1.05fr_.95fr]">
+          <section class="panel compact-card rounded-xl p-4 sm:p-5">
+            <div class="mb-4 flex items-start justify-between gap-3">
+                      <div><h2 class="section-title">Perfil del jugador</h2><p class="subtle mt-1">Datos guardados localmente</p></div>
+              <span class="tag tag-amber">Cuenta F2P</span>
+            </div>
+            <div id="accountFields" class="grid gap-3 sm:grid-cols-2"></div>
+          </section>
+
+          <section class="panel compact-card rounded-xl p-4 sm:p-5">
+            <div class="mb-4 flex items-start justify-between">
+              <div><h2 class="section-title">Tropas por Tier</h2><p class="subtle mt-1">Conteo editable; el tier máximo se calcula automáticamente.</p></div>
+              <span class="tag tag-green">T1—T10</span>
+            </div>
+            <div id="troopGrid" class="grid grid-cols-2 gap-2 sm:grid-cols-5"></div>
+            <div class="mt-4 grid grid-cols-2 gap-3">
+              <div class="rounded-lg border border-tactical-700 bg-slate-950/50 p-3"><p class="text-xs text-slate-500">TOTAL DE TROPAS</p><p id="troopTotal" class="mt-1 text-xl font-bold text-slate-100">0</p></div>
+              <div class="rounded-lg border border-tactical-700 bg-slate-950/50 p-3"><p class="text-xs text-slate-500">TIER MÁX. DESBLOQUEADO</p><p id="maxTier" class="mt-1 text-xl font-bold text-amber-300">—</p></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel rounded-xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div><h2 class="section-title">Selector rápido · Día de Alianza</h2><p class="subtle mt-1">El día seleccionado alimenta las recomendaciones y el plan de acción.</p></div>
+            <span id="activeDayLabel" class="tag tag-amber"></span>
+          </div>
+          <div id="quickDays" class="mt-4 flex flex-wrap gap-2"></div>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span id="dayModeLabel" class="subtle"></span>
+            <button id="useSpainDay" class="btn" type="button">Usar día actual en España</button>
+          </div>
+          <div id="quickDayDetails" class="mt-4"></div>
+        </section>
+
+        <section class="grid gap-5 lg:grid-cols-2">
+          <div id="actionPlan" class="panel rounded-xl p-4 sm:p-5"></div>
+          <div id="optimizationAlerts" class="panel rounded-xl p-4 sm:p-5"></div>
+        </section>
+
+        <section class="grid gap-5 xl:grid-cols-2">
+          <div class="panel rounded-xl p-4 sm:p-5">
+            <div class="mb-3 flex items-center justify-between gap-2"><div><h2 class="section-title">Resumen para Discord / WhatsApp</h2><p class="subtle mt-1">Texto breve con el estado actual y el foco del día.</p></div><button class="btn copy-btn" data-copy="shareSummary" type="button">Copiar</button></div>
+            <textarea id="shareSummary" class="field" rows="6" readonly></textarea>
+          </div>
+          <div class="panel rounded-xl p-4 sm:p-5">
+            <div class="mb-3 flex items-center justify-between gap-2"><div><h2 class="section-title">Prompt listo para pegar en una IA</h2><p class="subtle mt-1">Incluye datos de cuenta, reservas y evento activo.</p></div><button class="btn copy-btn" data-copy="aiPrompt" type="button">Copiar</button></div>
+            <textarea id="aiPrompt" class="field" rows="6" readonly></textarea>
+          </div>
+        </section>
+      </section>
+
+      <section id="tab-buildings" class="tab-panel space-y-5" hidden>
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="section-title">Edificios · Santuario 1–30</h2><p class="subtle mt-1">Marca qué edificio está mejorándose y elige un único objetivo prioritario. Los requisitos se podrán incorporar cuando los añadas.</p></div><button id="addBuilding" class="btn btn-amber" type="button">＋ Añadir edificio</button></div>
+          <div class="table-wrap mt-4">
+            <table class="min-w-[800px]">
+              <thead><tr><th>Edificio</th><th>Nivel actual</th><th>Bloqueado por nivel</th><th>En proceso de subida</th><th>Notas / requisitos</th><th></th></tr></thead>
+              <tbody id="buildingRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-research" class="tab-panel space-y-5" hidden>
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="mb-4"><h2 class="section-title">Investigación · Ramas principales</h2><p class="subtle mt-1">Registra los porcentajes alcanzados y marca las ramas bloqueadas por nivel.</p></div>
+          <div id="researchAdvice" class="mb-4 rounded-lg border border-amber-800/50 bg-amber-950/20 p-4 text-sm leading-6 text-amber-100"></div>
+          <div id="researchCards" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3"></div>
+        </div>
+      </section>
+
+      <section id="tab-heroes" class="tab-panel space-y-5" hidden>
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div><h2 class="section-title">Roster F2P · 29 héroes</h2><p class="subtle mt-1">Marca los héroes desbloqueados y registra equipo, estrellas, nivel y habilidades.</p></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs text-slate-400">Filtro
+                <select id="heroFilter" class="field field-sm mt-1">
+                  <option value="all">Todos</option><option value="1">Prioridad 1</option><option value="2">Prioridad 2</option><option value="3">Prioridad 3</option><option value="unlocked">Solo desbloqueados</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <p class="mb-3 text-xs text-slate-400">Prioridad 1 = mejorar primero · 2 = siguiente · 3 = menos prioritario. El tier UR/SSR/SR se configura en Admin.</p>
+          <div class="table-wrap mt-4">
+            <table class="min-w-[1000px]">
+              <thead><tr><th>Desbloqueado</th><th>Héroe</th><th>Tier</th><th>Rol</th><th>Estrellas</th><th>Nivel</th><th>Prioridad</th><th></th></tr></thead>
+              <tbody id="heroRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-inventory" class="tab-panel space-y-5" hidden>
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="mb-4"><h2 class="section-title">Aceleradores</h2><p class="subtle mt-1">Introduce minutos. Cada fila y el total se presentan como días, horas y minutos.</p></div>
+          <div id="speedups" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5"></div>
+          <div class="mt-4 rounded-lg border border-amber-800/40 bg-amber-950/20 p-3 text-sm text-amber-200">Total de aceleradores: <strong id="speedupTotal"></strong></div>
+        </div>
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="mb-4"><h2 class="section-title">Recursos · Total disponible</h2><p class="subtle mt-1">Introduce el total por recurso. Unidades: K (miles), M (millones), B (miles de millones).</p></div>
+          <div class="table-wrap">
+          <table class="min-w-[520px]"><thead><tr><th>Recurso</th><th>Total</th><th>Unidad</th><th>Notas</th></tr></thead><tbody id="resourceRows"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-alliance" class="tab-panel space-y-5" hidden>
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="mb-4 flex flex-wrap items-start justify-between gap-3"><div><h2 class="section-title">Calendario de Alianza · Lunes a Domingo</h2><p class="subtle mt-1">El estado activo se calcula con el día actual de España o puedes elegirlo manualmente. El domingo no tiene misiones registradas en el Excel.</p></div><button id="useSpainDayAlliance" class="btn" type="button">Automático · España</button></div>
+          <div id="allianceCards" class="grid gap-4 lg:grid-cols-2"></div>
+        </div>
+      </section>
+
+      <section id="tab-shops" class="tab-panel space-y-5" hidden>
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="mb-4"><h2 class="section-title">Tiendas y Divisas</h2><p class="subtle mt-1">La reserva y clasificación de artículos son ajustes Admin. El usuario puede introducir precios y cantidades; la recomendación respeta el saldo mínimo reservado.</p></div>
+          <div id="shopCards" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <section id="tab-guide" class="tab-panel space-y-5" hidden>
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="section-title">Guía de Alianza · Consulta</h2><p class="subtle mt-1">Reglas F2P y reservas compartibles. Esta vista no altera los datos; usa el modo lectura del encabezado para bloquear toda edición.</p></div><button id="copyGuide" class="btn btn-amber" type="button">Copiar guía en Markdown</button></div>
+          <div class="mt-5 flex flex-wrap items-center gap-2">
+            <button id="addGuidePost" class="btn hidden" type="button">＋ Publicar guía con imagen</button>
+            <input id="guideImageFile" type="file" accept="image/*" hidden>
+            <span class="subtle">Las publicaciones visibles se incluirán como imágenes en el Markdown copiado.</span>
+          </div>
+          <div id="guideContent" class="mt-5 grid gap-5 lg:grid-cols-[.8fr_1.2fr]"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="mt-10 border-t border-tactical-700 pt-4 text-center text-xs text-slate-600">Guía local · Los cambios se guardan automáticamente en este navegador · Last Asylum Advisor</footer>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toast" class="hidden rounded-lg border border-tactical-700 bg-slate-900 px-4 py-3 text-sm shadow-2xl" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+    const STORAGE_KEY = 'lastAsylumAdvisor.v1';
+    const ADMIN_PIN_KEY = 'lastAsylumAdvisor.adminPin';
+    const days = [
+      { name:'Lunes', focus:'Mejora al Cuervo', missions:[
+        ['Obtén 1 fragmento de epígrafe UR por cada cofre de epígrafe abierto.',2250],
+        ['Usa 660 antídotos',2],['Completa misión del halcón una vez',23500],
+        ['Consume una esencia de cuervo',5000],['Consume una de resistencia',300],
+        ['Consume una fruta del cuervo',6],['Recolecta 100 unidades de grano',10],
+        ['Recolecta 100 unidades de madera',10],['Recolecta 60 hierbas',10]
+      ]},
+      { name:'Martes', focus:'Desarrollo Territorial', missions:[
+        ['Usa aceleración de construcción 1 minuto',117.5],['Aumenta en 1 el Poder de un edificio',21.5],
+        ['Ejecuta una operación encubierta UR',157500],['Envía una caravana UR',210000],
+        ['Recluta a un sobreviviente',3150]
+      ]},
+      { name:'Miércoles', focus:'Investigación Tecnológica', missions:[
+        ['Cada cofre de equipo del Cuervo Nv.1 abierto',2200],['Cada cofre de equipo del Cuervo Nv.2 abierto',6600],
+        ['Cada cofre de equipo del Cuervo Nv.3 abierto',20000],['Cada cofre de equipo del Cuervo Nv.4 abierto',60000],
+        ['Cada cofre de equipo del Cuervo Nv.5 abierto',180000],['Cada cofre de equipo del Cuervo Nv.6 abierto',540000],
+        ['Cada cofre de equipo del Cuervo Nv.7 abierto',1620000],['Usa aceleración de investigación 1 minuto',117.5],
+        ['Aumenta un punto de Poder Tecnológico',20.5],['Consumir 1 pergamino de estudio',600],
+        ['Completa la misión del halcón una vez',23500]
+      ]},
+      { name:'Jueves', focus:'Crecimiento de Héroes', missions:[
+        ['Recluta héroes una vez',3525],['Usa 660 antídotos',2],['Usa un fragmento de héroe UR',20000],
+        ['Usa un fragmento de héroe SSR',7000],['Usa un fragmento de héroe SR',2000],
+        ['Usa una insignia de habilidad',20]
+      ]},
+      { name:'Viernes', focus:'Preparativos de Guerra', missions:[
+        ['Entrena 1 soldado de Nv. 1',46],['Entrena 1 soldado de Nv. 2',69],
+        ['Entrena 1 soldado de Nv. 3',92],['Entrena 1 soldado de Nv. 4',115],
+        ['Entrena 1 soldado de Nv. 5',138],['Entrena 1 soldado de Nv. 6',161],
+        ['Entrena 1 soldado de Nv. 7',184],['Entrena 1 soldado de Nv. 8',207],
+        ['Entrena 1 soldado de Nv. 9',230],['Entrena 1 soldado de Nv. 10',253],
+        ['Usa un aceleración de entreno 1 minuto',117.5],['Aumenta en 1 el Poder de un Edificio',21.5],
+        ['Aumenta 1 punto de Poder Tecnológico',20.5],['Usa aceleración de construcción 1 minuto',117.5],
+        ['Usa aceleración de investigación 1 minuto',117.5],['Completa la misión del halcón una vez',23500]
+      ]},
+      { name:'Sábado', focus:'Asalto al Enemigo', missions:[
+        ['Usa aceleración de construcción 1 minuto',117.5],['Usa aceleración de investigación 1 minuto',117.5],
+        ['Usa aceleración de entreno 1 minuto',117.5],['Por cada soldado de Nv.1 derrotado',23],
+        ['Por cada soldado de Nv.2 derrotado',34.5],['Por cada soldado de Nv.3 derrotado',46],
+        ['Por cada soldado de Nv.4 derrotado',57.5],['Por cada soldado de Nv.5 derrotado',69],
+        ['Por cada soldado de Nv.6 derrotado',80.5],['Por cada soldado de Nv.7 derrotado',92],
+        ['Por cada soldado de Nv.8 derrotado',103.5],['Por cada soldado de Nv.9 derrotado',115],
+        ['Por cada soldado de Nv.10 derrotado',126.5],['Por cada soldado de Nv. 1 perdido',4],
+        ['Por cada soldado de Nv. 2 perdido',6],['Por cada soldado de Nv. 3 perdido',8],
+        ['Por cada soldado de Nv. 4 perdido',10],['Por cada soldado de Nv. 5 perdido',12],
+        ['Por cada soldado de Nv. 6 perdido',14],['Por cada soldado de Nv. 7 perdido',16],
+        ['Por cada soldado de Nv. 8 perdido',18],['Por cada soldado de Nv. 9 perdido',20],
+        ['Por cada soldado de Nv. 10 perdido',22],['Usa aceleración de curación 1 minuto',117.5],
+        ['Ejecuta una operación encubierta UR',157500],['Envía una caravana UR',210000]
+      ]},
+      { name:'Domingo', focus:'Día libre · recuperación y preparación', missions:[] }
+    ];
+    const buildingNames = [
+      'Santuario','Laboratorio de Investigación','Muralla','Escuadrón 1','Escuadrón 2','Escuadrón 3','Escuadrón 4',
+      'Jardín de Hierbas 1','Jardín de Hierbas 2','Jardín de Hierbas 3','Jardín de Hierbas 4','Jardín de Hierbas 5','Almacén de Hierbas',
+      'Granja 1','Granja 2','Granja 3','Granja 4','Granja 5','Granero',
+      'Aserradero 1','Aserradero 2','Aserradero 3','Aserradero 4','Aserradero 5','Depósito de Madera',
+      'Taller de Antitoxinas 1','Taller de Antitoxinas 2','Taller de Antitoxinas 3','Taller de Antitoxinas 4','Taller de Antitoxinas 5',
+      'Cabaña del Constructor','Escuadrón de Exploradores 1','Escuadrón de Exploradores 2','Escuadrón de Exploradores 3',
+      'Residencia','Estatua del Guerrero','Estatua del Montaraz','Estatua del Brujo',
+      'Taller de Fundición 1','Taller de Fundición 2','Taller de Fundición 3','Taller de Fundición 4','Taller de Fundición 5',
+      'Taller de Tejido 1','Taller de Tejido 2','Taller de Tejido 3','Taller de Tejido 4','Taller de Tejido 5',
+      'Salón de la Alianza','Campo de Entreno 1','Campo de Entreno 2','Campo de Entreno 3','Campo de Entreno 4',
+      'Enfermería 1','Enfermería 2','Enfermería 3','Enfermería 4','Cuartel 1','Cuartel 2','Cuartel 3',
+      'Taller de Equipamiento','Torre de Vigilancia','Taller de Cuervo','Taller de Epígrafes'
+    ];
+    const heroNames = ['Arturo','Harper','Marlena','Joker','Cynthia','Sombra','Daskal','Zoya','Luis','Dama Roja','Bell','Ulfrid','Annie','Claire','Celia','Bella','Estelar','Lucio','Kesso','Griffith','Ash','Hastar','Sivir','Grenwald','Bestar','Durant','William','Robin','Kafa'];
+    const researchNames = ['Desarrollo','Economía','Héroes','Soldado','Desarrollo Completo','Economía Próspera','Escuadrón 1','Escuadrón 2','Escuadrón 3','Escuadrón 4','Duelo de Alianzas','Transporte de Caravana','Tropa de Elite','Tácticas Ofensivas','Tácticas Defensivas'];
+    const shopsSeed = [
+      {name:'Diamantes',balance:'',cycle:'',reserve:'',prior:['Acuerdo comercial','Reubicación de Alianza','Reubicación Directa'],avoid:['10k de grano','10k de madera','10k de hierbas','Boleto de reclutamiento','Boleto de reclutamiento de sobrevivientes']},
+      {name:'VIP',balance:'',cycle:'Cada Lunes',reserve:'15k',prior:['10 de resistencia','Esencia de cuervo','Suministro de nivel de antídoto (UR)','Aceleraciones con descuento (60%)','Reubicación directa','Omnifragmento de héroe UR'],avoid:['Suministros de grano, madera y hierbas','Omnifragmento de héroe SR y SSR','Boleto de reclutamiento de sobrevivientes','Cofre de epígrafe SR']},
+      {name:'Tienda de Alianza',balance:'',cycle:'Cada Lunes',reserve:'15-25k',prior:['Aceleraciones de 8h (investigación y construcción)','Acero templado','Reubicación de la alianza'],avoid:['Suministro de recursos (SSR)','Reubicacción aleatoria','Latón','Acelerador de curación']},
+      {name:'Tienda de Honor',balance:'',cycle:'Día 1 de cada mes',reserve:'10-13k',prior:['Plano de equipo (UR)','Cofre de curiosidad (UR)','Omnifragmento de héroe UR'],avoid:['Suministro de recursos (UR)','Hierro refinado','Boleto de reclutamiento']},
+      {name:'Tienda de Expedición',balance:'',cycle:'Cada Lunes',reserve:'3-5k',prior:['Cofre de expedición (UR)','Omnifragmento de héroe UR','Esencia del cuervo','Cofre de epígrafe SSR'],avoid:['Suministro de recursos SSR','Fruta del cuervo','Cofre de epígrafe R','Boleto de reclutamiento']},
+      {name:'Tienda del Santuario',balance:'',cycle:'Cada Lunes',reserve:'4-7M',prior:['Omnifragmento de Héroe UR','Esencia del cuervo','Insignia de habilidad','Omnifragmento de Héroe SSR'],avoid:['Suministro de recursos','Boleto de reclutamiento de sobrevivientes']}
+    ];
+    const initialState = {
+      account:{updated:'2026-12-22',server:'S-387',alliance:'Reapers [GRRM]',sanctuary:26,vip:10,power:24184493,storage:'',wounded:0,hospital:'',ravenLevel:73,ravenMaterials:'',ravenNotes:''},
+      troops:{T1:0,T2:0,T3:0,T4:3387,T5:1353,T6:0,T7:0,T8:3679,T9:0,T10:0},
+      activeDay:'',
+      dayMode:'auto',
+      buildings:buildingNames.map((name)=>({name,level:name==='Santuario'?27:name==='Muralla'?23:'',inProgress:false,lockedByLevel:name==='Escuadrón 4'||name==='Enfermería 4',notes:name==='Santuario'?'Objetivo principal · En espera':''})),
+      research:researchNames.map(name=>({name,progress:0,technology:'',lockedByLevel:false,priority:'Sin definir',notes:''})),
+      heroes:heroNames.map(name=>({name,unlocked:false,tier:'',role:'',stars:'',level:'',skills:{auto:'',active:'',passive:'',ultimate:''},equipment:{sword:{tier:'',level:''},gloves:{tier:'',level:''},armor:{tier:'',level:''},boots:{tier:'',level:''}},priority:3,notes:''})),
+      speedups:[{name:'Construcción',minutes:0,recommendation:'Usar en día de construcción o cuello de botella'},{name:'Investigación',minutes:0,recommendation:'Reservar para día de tecnología'},{name:'Entrenamiento',minutes:0,recommendation:'Reservar para día de tropas'},{name:'Curación',minutes:0,recommendation:'Guardar para guerras / eventos PVP'},{name:'Universales',minutes:0,recommendation:'Guardar para hitos de alto valor'}],
+      resources:[{name:'Grano',total:0,unit:'M',notes:''},{name:'Madera',total:0,unit:'M',notes:''},{name:'Hierba',total:0,unit:'M',notes:''},{name:'Antídoto',total:0,unit:'M',notes:''},{name:'Diamante',total:0,unit:'M',notes:''}],
+      guidePosts:[],
+      shops:shopsSeed.map(shop=>({...shop,reserveValue:parseCompactNumber(shop.reserve),items:[...shop.prior.map(name=>({name,kind:'Prioritario',price:'',limit:'',purchased:0})),...shop.avoid.map(name=>({name,kind:'Evitar',price:'',limit:'',purchased:0}))]}))
+    };
+    let state = loadState();
+    let readOnly = false;
+    let adminMode = false;
+    let toastTimer;
+
+    function clone(value) { return JSON.parse(JSON.stringify(value)); }
+    function parseCompactNumber(value) {
+      if (typeof value==='number') return value;
+      const match=String(value??'').trim().toLowerCase().replace(/,/g,'.').match(/([\d.]+)(?:\s*[-–]\s*([\d.]+))?\s*([kmb])?/);
+      if(!match)return 0;
+      return Number(match[1])*({k:1e3,m:1e6,b:1e9}[match[3]]||1);
+    }
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return clone(initialState);
+      try { return mergeState(clone(initialState), JSON.parse(saved)); }
+      catch (error) { console.error('No se pudieron cargar los datos guardados:', error); return clone(initialState); }
+    }
+    function mergeState(base, incoming) {
+      if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('El JSON debe contener un objeto de guía.');
+      for (const key of Object.keys(base)) {
+        const val = incoming[key];
+        if (val !== undefined) base[key] = val;
+      }
+      base.account={...clone(initialState.account),...(incoming.account||{})};
+      const mergeRows=(rows,defaults,key='name')=>{
+        if(!Array.isArray(rows)) return clone(defaults);
+        const byName=new Map(defaults.map(row=>[row[key],row]));
+        return rows.map(row=>({...clone(byName.get(row[key])||{}),...row}));
+      };
+      base.buildings=mergeRows(base.buildings,initialState.buildings).map(row=>({...row,inProgress:Boolean(row.inProgress),lockedByLevel:Boolean(row.lockedByLevel)}));
+      if(!base.buildings.some(row=>row.name==='Escuadrón de Exploradores 2')) {
+        base.buildings.push(clone(initialState.buildings.find(row=>row.name==='Escuadrón de Exploradores 2')));
+      }
+      base.research=mergeRows(base.research,initialState.research).map((row,index)=>({...row,name:initialState.research[index]?.name||row.name,lockedByLevel:Boolean(row.lockedByLevel)}));
+      base.heroes=mergeRows(base.heroes,initialState.heroes).map(hero=>({
+        ...hero,
+        tier:hero.tier||'',
+        priority:typeof hero.priority==='number'?hero.priority:hero.priority==='Núcleo'?1:hero.priority==='Reserva'?2:3,
+        skills:hero.skills&&typeof hero.skills==='object'?{auto:'',active:'',passive:'',ultimate:'',...hero.skills}:{auto:'',active:'',passive:'',ultimate:''},
+        equipment:Object.fromEntries(['sword','gloves','armor','boots'].map(slot=>[slot,{
+          tier:hero.equipment?.[slot]?.tier|| (['UR','SSR','SR'].includes(hero.equipment?.[slot]?.type)?hero.equipment[slot].type:''),
+          level:hero.equipment?.[slot]?.level||''
+        }]))
+      }));
+      base.resources=(Array.isArray(base.resources)?base.resources:clone(initialState.resources)).filter(row=>row.name!=='Resistencia').map((row,index)=>({
+        ...clone(initialState.resources.find(item=>item.name===row.name)||initialState.resources[index]||{}),
+        ...row,
+        total:row.total??(numeric(row.open)+numeric(row.boxed)),
+        unit:['K','M','B'].includes(row.unit)?row.unit:'M'
+      }));
+      base.guidePosts=Array.isArray(incoming.guidePosts)?incoming.guidePosts.filter(post=>post&&typeof post==='object').map(post=>({
+        id:String(post.id||makeId()),
+        title:String(post.title||'Guía de alianza'),
+        caption:String(post.caption||''),
+        imageData:typeof post.imageData==='string'&&/^data:image\/(?:jpeg|png|webp|gif);base64,/i.test(post.imageData)?post.imageData:'',
+        published:post.published!==false
+      })):clone(initialState.guidePosts);
+      base.shops=mergeRows(base.shops,initialState.shops).map(shop=>({
+        ...shop,
+        reserveValue:shop.reserveValue??parseCompactNumber(shop.reserve),
+        items:Array.isArray(shop.items)?shop.items.map(item=>({...item,price:item.price??'',limit:item.limit??'',purchased:numeric(item.purchased),kind:['Prioritario','Normal','Evitar'].includes(item.kind)?item.kind:'Normal'})):[]
+      }));
+      base.resources=base.resources.length?base.resources:clone(initialState.resources);
+      base.dayMode=base.dayMode|| (incoming.activeDay?'manual':'auto');
+      if (!base.account || !Array.isArray(base.buildings) || !Array.isArray(base.heroes) || !Array.isArray(base.research) || !Array.isArray(base.shops) || !Array.isArray(base.speedups) || !Array.isArray(base.resources)) throw new Error('El archivo no tiene la estructura de Last Asylum Advisor.');
+      return base;
+    }
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (error) { showToast('No se pudieron guardar los cambios localmente: ' + error.message, true); }
+    }
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+    function setPath(object, path, value) {
+      const parts = path.split('.');
+      let target = object;
+      for (const part of parts.slice(0,-1)) target = target[part];
+      target[parts.at(-1)] = value;
+    }
+    function formatNumber(value) { return Number(value || 0).toLocaleString('es-ES'); }
+    function formatDuration(minutes) {
+      const total = Math.max(0, Math.floor(Number(minutes) || 0));
+      const d = Math.floor(total / 1440), h = Math.floor((total % 1440) / 60), m = total % 60;
+      return `${d}d ${h}h ${m}m`;
+    }
+    function numeric(value) { const n=Number(value); return Number.isFinite(n)?n:0; }
+    function makeId() { return globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`; }
+    function universalSpeedups() {
+      return numeric(state.speedups.find(row=>row.name==='Universales')?.minutes);
+    }
+    function speedupAvailable(name) {
+      return numeric(state.speedups.find(row=>row.name===name)?.minutes)+universalSpeedups();
+    }
+    function getSpainDay() {
+      const weekday=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',weekday:'long'}).format(new Date());
+      const normalized=weekday.charAt(0).toUpperCase()+weekday.slice(1);
+      return days.some(day=>day.name===normalized)?normalized:'Lunes';
+    }
+    function activeDay() { return state.dayMode==='manual'&&state.activeDay?state.activeDay:getSpainDay(); }
+    function isAdminPath(path) {
+      return /^buildings\.\d+\.name$/.test(path) ||
+        /^heroes\.\d+\.tier$/.test(path) ||
+        /^shops\.\d+\.reserve(Value)?$/.test(path) ||
+        /^shops\.\d+\.items\.\d+\.(name|kind)$/.test(path);
+    }
+    function levelOptions(value,emptyLabel='Sin nivel') {
+      return `<option value="">${emptyLabel}</option>${Array.from({length:30},(_,index)=>index+1).map(level=>`<option value="${level}" ${Number(value)===level?'selected':''}>${level}</option>`).join('')}`;
+    }
+    function levelSelect(path,value,emptyLabel='Sin nivel') {
+      return `<select class="field field-sm" data-path="${path}" ${readOnly?'disabled':''}>${levelOptions(value,emptyLabel)}</select>`;
+    }
+    function showToast(message, error=false) {
+      const toast=document.getElementById('toast');
+      toast.textContent=message;
+      toast.className=`fixed right-4 bottom-4 z-[80] max-w-[min(28rem,calc(100vw-2rem))] rounded-lg border px-4 py-3 text-sm shadow-2xl ${error?'border-red-800 bg-red-950 text-red-200':'border-emerald-800 bg-emerald-950 text-emerald-200'}`;
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(()=>toast.classList.add('hidden'),4200);
+    }
+    function input(path,value='',type='text',extra='') {
+      return `<input class="field field-sm" type="${type}" value="${escapeHtml(value)}" data-path="${path}" ${extra}${readOnly?' disabled':''}>`;
+    }
+    function select(path,value,options) {
+      return `<select class="field field-sm" data-path="${path}" ${readOnly?'disabled':''}>${options.map(option=>`<option value="${escapeHtml(option)}" ${String(value)===String(option)?'selected':''}>${escapeHtml(option)}</option>`).join('')}</select>`;
+    }
+    function renderTabs() {
+      document.querySelectorAll('.nav-btn').forEach(button=>button.addEventListener('click',()=>{
+        document.querySelectorAll('.nav-btn').forEach(item=>item.classList.toggle('active',item===button));
+        document.querySelectorAll('.tab-panel').forEach(panel=>panel.hidden=panel.id!==`tab-${button.dataset.tab}`);
+      }));
+    }
+    function renderAccount() {
+      const fields=[
+        ['Nivel de Santuario','sanctuary','level'],['Nivel VIP','vip','vip'],['Poder Total','power','number'],
+        ['Región / Servidor','server','text'],['Alianza actual','alliance','text'],['Fecha','updated','date']
+      ];
+      document.getElementById('accountFields').innerHTML=fields.map(([label,key,type])=>{
+        const control=type==='level'?`<select class="field mt-1" data-path="account.${key}" ${readOnly?'disabled':''}>${levelOptions(state.account[key],'Seleccionar nivel')}</select>`:
+          type==='vip'?`<select class="field mt-1" data-path="account.${key}" ${readOnly?'disabled':''}>${Array.from({length:21},(_,level)=>`<option value="${level}" ${Number(state.account[key])===level?'selected':''}>VIP ${level}</option>`).join('')}</select>`:
+          `<input class="field mt-1" type="${type}" data-path="account.${key}" value="${escapeHtml(state.account[key])}" ${type==='number'?'min="0"':''} ${readOnly?'disabled':''}>`;
+        return `<label class="text-xs font-semibold text-slate-400">${label}${control}</label>`;
+      }).join('');
+    }
+    function renderTroops() {
+      document.getElementById('troopGrid').innerHTML=Object.keys(state.troops).map(tier=>`<label class="rounded-lg border border-tactical-700 bg-slate-950/40 p-2 text-xs font-bold text-amber-300">${tier}<input class="field field-sm mt-1 text-slate-100" type="number" min="0" data-path="troops.${tier}" value="${escapeHtml(state.troops[tier])}" ${readOnly?'disabled':''}></label>`).join('');
+      const values=Object.values(state.troops).map(numeric), total=values.reduce((sum,value)=>sum+value,0);
+      const max=Object.entries(state.troops).filter(([,count])=>numeric(count)>0).reduce((highest,[tier])=>Math.max(highest,Number(tier.slice(1))),0);
+      document.getElementById('troopTotal').textContent=formatNumber(total);
+      document.getElementById('maxTier').textContent=max?`T${max}`:'—';
+    }
+    function renderKpis() {
+      const currentDay=activeDay();
+      const universal=state.speedups.find(row=>row.name==='Universales')?.minutes||0;
+      const cards=[
+        ['NIVEL DE SANTUARIO',`Nv. ${state.account.sanctuary||'—'}`,'Base de cuenta','text-amber-300'],
+        ['PODER TOTAL',formatNumber(state.account.power),'Crecimiento F2P','text-slate-100'],
+        ['ACELERADORES UNIVERSALES',formatDuration(universal),'Se suman individualmente al tipo elegido','text-emerald-300'],
+        ['DÍA DE ALIANZA ACTIVO',currentDay,days.find(day=>day.name===currentDay)?.focus||'','text-amber-300']
+      ];
+      document.getElementById('kpis').innerHTML=cards.map(([label,value,note,color])=>`<div class="panel rounded-xl p-4"><p class="text-[.68rem] font-bold tracking-[.13em] text-slate-500">${label}</p><p class="mt-2 text-xl font-extrabold ${color}">${escapeHtml(value)}</p><p class="mt-1 text-xs text-slate-500">${escapeHtml(note)}</p></div>`).join('');
+    }
+    function renderQuickDays() {
+      const currentDay=activeDay();
+      document.getElementById('activeDayLabel').textContent=`Activo: ${currentDay}`;
+      document.getElementById('dayModeLabel').textContent=state.dayMode==='manual'?`Selección manual · ${currentDay}`:`Automático · España (${currentDay})`;
+      document.getElementById('quickDays').innerHTML=days.map(day=>`<button type="button" class="btn ${day.name===currentDay?'btn-amber':''}" data-active-day="${day.name}" ${readOnly?'disabled':''}>${day.name}</button>`).join('');
+      document.getElementById('quickDayDetails').innerHTML=daySummary(currentDay,true);
+    }
+    function daySummary(dayName,compact=false) {
+      const day=days.find(item=>item.name===dayName)||days[0];
+      if (!day.missions.length) return `<div class="rounded-lg border border-tactical-700 bg-slate-950/30 p-4"><div class="flex flex-wrap justify-between gap-2"><strong>${day.name} · ${escapeHtml(day.focus)}</strong><span class="tag ${day.name===activeDay()?'tag-green':''}">${day.name===activeDay()?'Activo':'Inactivo'}</span></div><p class="subtle mt-2">Día libre de misiones. Recomendación: dejar tropas recolectando hasta el final del día y recuperar las tropas perdidas.</p></div>`;
+      const rows=day.missions.map(([mission,points])=>`<div class="mission-row flex items-start justify-between gap-3 py-2 text-sm"><span class="text-slate-300">${escapeHtml(mission)}</span><strong class="whitespace-nowrap text-amber-300">${formatNumber(points)} pts</strong></div>`).join('');
+      return `<div class="rounded-lg border border-tactical-700 bg-slate-950/30 p-4"><div class="flex flex-wrap items-center justify-between gap-2"><div><strong>${day.name} · ${escapeHtml(day.focus)}</strong><p class="subtle mt-1">${day.missions.length} acciones con puntuación registrada · El libro no indica recompensas separadas</p></div><span class="tag ${day.name===activeDay()?'tag-green':'tag'}">${day.name===activeDay()?'Activo':'Inactivo'}</span></div><div class="mt-3 ${compact?'max-h-72 overflow-auto':''}">${rows}</div></div>`;
+    }
+    function renderRecommendations() {
+      const currentDay=activeDay();
+      const day=days.find(item=>item.name===currentDay);
+      const action=[];
+      const currentBuilding=state.buildings.find(building=>building.inProgress);
+      const availableBuildings=state.buildings.filter(building=>!building.inProgress&&!building.lockedByLevel&&numeric(building.level)<30)
+        .sort((a,b)=>numeric(a.level)-numeric(b.level));
+      if(currentBuilding) action.push(`Hay una mejora en curso: ${currentBuilding.name} (Nv. ${currentBuilding.level||'—'}). Al terminar, vuelve a comprobar niveles y bloqueos.`);
+      else if(availableBuildings.length) action.push(`Siguiente candidato según tus datos: ${availableBuildings[0].name} (Nv. ${availableBuildings[0].level||'sin indicar'}), el edificio no bloqueado de menor nivel. Es una sugerencia de revisión, no un prerequisito confirmado.`);
+      else action.push('Añade los niveles de tus edificios y marca cuáles están bloqueados para que el plan pueda identificar candidatos.');
+      action.push('La ruta exacta al siguiente nivel del Santuario queda pendiente de registrar los requisitos del juego; la IA no debe asumirlos.');
+      action.push(`Día activo (${day.name}: ${day.focus}): consulta las misiones del evento. Calendario: ${state.dayMode==='manual'?'selección manual':'automático según España'}.`);
+      const core=state.heroes.filter(hero=>Number(hero.priority)===1).map(hero=>hero.name);
+      action.push(core.length?`N.º 4 · Héroe(s) prioritario(s): ${core.join(', ')}. La IA usa estas prioridades junto con el resto de datos de la página para el siguiente paso.`:'N.º 4 · Marca el héroe prioritario (prioridad 1) para que la IA tome una decisión del plan de acción con todos los datos de la página.');
+      if (day?.name==='Viernes') action.push('Prioriza entrenar tropas del tier más alto desbloqueado y usa aceleradores de entrenamiento solo si forman parte del objetivo del evento.');
+      if (day?.name==='Miércoles') action.push('Día de investigación: usa aceleradores de investigación primero; los universales se suman aparte al total disponible para esta categoría.');
+      if (day?.name==='Sábado') action.push('Día de combate: evita pérdidas innecesarias; el Excel puntúa tropas derrotadas y también asigna puntos por cada tropa perdida.');
+      if (day?.name==='Domingo') action.push('Día libre de misiones: deja tropas recolectando hasta el final del día y recupera las tropas perdidas para comenzar la semana preparado.');
+      document.getElementById('actionPlan').innerHTML=`<div class="flex items-center gap-2"><span class="text-lg text-amber-400">◈</span><h2 class="section-title">Plan de Acción Inmediato</h2></div><ol class="mt-4 space-y-3">${action.map((item,index)=>`<li class="flex gap-3 text-sm leading-6 text-slate-300"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-500/15 text-xs font-bold text-amber-300">${index+1}</span><span>${escapeHtml(item)}</span></li>`).join('')}</ol>`;
+      const alerts=[];
+      const total=numeric(state.account.power);
+      alerts.push(`Aceleradores por objetivo: construcción ${formatDuration(speedupAvailable('Construcción'))}, investigación ${formatDuration(speedupAvailable('Investigación'))}, entrenamiento ${formatDuration(speedupAvailable('Entrenamiento'))}, curación ${formatDuration(speedupAvailable('Curación'))}. Los universales se suman por separado a cada opción y no se acumulan entre categorías.`);
+      alerts.push('Tiendas: la compra recomendada se calcula con el precio que registres y nunca asigna más que el saldo disponible tras conservar la reserva mínima.');
+      if (!total) alerts.push('Añade el Poder Total visible en el perfil para compartir un resumen completo.');
+      if (!state.heroes.some(hero=>Number(hero.priority)===1)) alerts.push('No hay héroes con prioridad 1. La guía no inventa recomendaciones de héroes porque el Excel no especifica roles/prioridades.');
+      document.getElementById('optimizationAlerts').innerHTML=`<div class="flex items-center gap-2"><span class="text-lg text-emerald-400">⌁</span><h2 class="section-title">Alertas de Optimización</h2></div><ul class="mt-4 space-y-3">${alerts.map(item=>`<li class="rounded-lg border border-tactical-700 bg-slate-950/40 p-3 text-sm leading-6 text-slate-300"><span class="mr-2 text-emerald-400">●</span>${escapeHtml(item)}</li>`).join('')}</ul>`;
+      const share=`🏚️ Last Asylum · Santuario Nv. ${state.account.sanctuary||'—'} · Poder ${formatNumber(state.account.power)} · VIP ${state.account.vip||'—'}\nRegión/servidor ${state.account.server||'—'} · Alianza ${state.account.alliance||'—'}\nDía activo: ${day.name} — ${day.focus}\nAceleradores disponibles: construcción ${formatDuration(speedupAvailable('Construcción'))}; investigación ${formatDuration(speedupAvailable('Investigación'))}; entrenamiento ${formatDuration(speedupAvailable('Entrenamiento'))}; curación ${formatDuration(speedupAvailable('Curación'))}.`;
+      const buildingSummary=state.buildings.filter(building=>building.inProgress).map(building=>`${building.name} Nv.${building.level||'?'}`).join(', ')||'ninguno';
+      const buildingLevels=state.buildings.map(building=>`${building.name}: Nv.${building.level||'sin indicar'}${building.lockedByLevel?' (bloqueado por nivel)':''}${building.inProgress?' (en subida)':''}`).join('; ');
+      const heroTiers=state.heroes.filter(hero=>hero.unlocked).map(hero=>`${hero.name} (${hero.tier||'tier sin definir'})`).join(', ')||'sin héroes desbloqueados marcados';
+      const prompt=`Actúa como asesor F2P de Last Asylum. Analiza estos datos sin inventar requisitos o datos que no estén presentes.\nCuenta: Santuario ${state.account.sanctuary}; VIP ${state.account.vip}; Poder ${state.account.power}; región/servidor ${state.account.server}; alianza ${state.account.alliance}.\nEdificios y estados: ${buildingLevels}.\nMejora en curso: ${buildingSummary}.\nDía de alianza (${state.dayMode==='manual'?'manual':'automático España'}): ${day.name} (${day.focus}).\nAceleradores disponibles por objetivo: ${state.speedups.filter(row=>row.name!=='Universales').map(row=>`${row.name} ${formatDuration(speedupAvailable(row.name))}`).join(', ')}. Universales sin asignar: ${formatDuration(universalSpeedups())}.\nTropas: ${Object.entries(state.troops).filter(([,count])=>numeric(count)>0).map(([tier,count])=>`${tier} ${formatNumber(count)}`).join(', ')||'sin datos'}.\nTier de héroes desbloqueados: ${heroTiers}. Héroes prioridad 1: ${core.join(', ')||'no definidos'}.\nGuías e imágenes publicadas: ${state.guidePosts.filter(post=>post.published).map(post=>post.title).join(', ')||'ninguna'}.\nEvalúa investigación solo con las ramas/porcentajes introducidos por el usuario; no afirmes consultar datos en vivo del juego. Señala la falta de datos de requisitos y ramas específicas.`;
+      document.getElementById('shareSummary').value=share;
+      document.getElementById('aiPrompt').value=prompt;
+    }
+    function renderBuildings() {
+      document.getElementById('buildingRows').innerHTML=state.buildings.map((building,index)=>`<tr>
+        <td>${adminMode?input(`buildings.${index}.name`,building.name):`<span class="font-semibold">${escapeHtml(building.name)}</span>`}</td><td>${levelSelect(`buildings.${index}.level`,building.level)}</td>
+        <td><label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" class="h-4 w-4 accent-amber-500" data-path="buildings.${index}.lockedByLevel" ${building.lockedByLevel?'checked':''}> Sí</label></td>
+        <td><label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" class="h-4 w-4 accent-amber-500" data-path="buildings.${index}.inProgress" ${building.inProgress?'checked':''}> En subida</label></td>
+        <td>${input(`buildings.${index}.notes`,building.notes)}</td>
+        <td>${adminMode?`<button class="btn btn-danger remove-building" data-index="${index}" type="button">Quitar</button>`:''}</td></tr>`).join('');
+    }
+    function renderResearch() {
+      document.getElementById('researchCards').innerHTML=state.research.map((row,index)=>`<article class="rounded-xl border border-tactical-700 bg-slate-950/30 p-4">
+        <div class="flex items-start justify-between gap-2"><h3 class="font-bold text-slate-100">${escapeHtml(row.name)}</h3><span class="tag">${Math.min(100,Math.max(0,numeric(row.progress)))}%</span></div>
+        <div class="progress mt-3"><span style="width:${Math.min(100,Math.max(0,numeric(row.progress)))}%"></span></div>
+        <label class="mt-3 block text-xs text-slate-500">Progreso (%)${input(`research.${index}.progress`,row.progress,'number','min="0" max="100" step="any"')}</label>
+        <div class="mt-3 grid gap-2 sm:grid-cols-2"><label class="text-xs text-slate-500">Prioridad personal${select(`research.${index}.priority`,row.priority,['Sin definir','Alta','Media','Baja'])}</label><label class="flex items-center gap-2 pt-5 text-xs text-slate-400"><input type="checkbox" class="h-4 w-4 accent-amber-500" data-path="research.${index}.lockedByLevel" ${row.lockedByLevel?'checked':''}> Bloqueada por nivel</label></div>
+        <label class="mt-3 block text-xs text-slate-500">Tecnología objetivo${input(`research.${index}.technology`,row.technology)}</label>
+        <label class="mt-3 block text-xs text-slate-500">Notas<input class="field field-sm mt-1" data-path="research.${index}.notes" value="${escapeHtml(row.notes)}"></label>
+      </article>`).join('');
+      const currentLevel=numeric(state.account.sanctuary);
+      const selected=state.research.filter(row=>row.priority==='Alta'&&!row.lockedByLevel&&numeric(row.progress)<100).sort((a,b)=>numeric(a.progress)-numeric(b.progress));
+      const advice=selected.length
+        ?`Para tu Santuario Nv. ${currentLevel||'sin indicar'}, las ramas que marcaste como Alta y aún no están completas son: ${selected.map(row=>`${row.name} (${numeric(row.progress)}%)`).join(', ')}. Candidatas para revisar primero; verifica en el juego los beneficios, requisitos y costes antes de iniciar.`
+        :'No hay ramas incompletas marcadas como Alta. Define tus prioridades y registra el porcentaje actual de cada rama para recibir una sugerencia personalizada.';
+      document.getElementById('researchAdvice').innerHTML=`<strong>Orientación según tu perfil · Santuario Nv. ${currentLevel||'—'}</strong><p class="mt-1">${escapeHtml(advice)}</p><p class="mt-2 text-xs text-amber-200/75">Sin API oficial ni ramas específicas cargadas no puedo consultar el estado/meta en vivo del juego. Esta sugerencia se basa únicamente en los datos y porcentajes que registres aquí; no es una recomendación verificada de requisitos.</p>`;
+    }
+    function renderHeroes() {
+      const filter=document.getElementById('heroFilter').value;
+      const rows=state.heroes.map((hero,index)=>({hero,index})).filter(({hero})=>filter==='all'||(filter==='unlocked'?hero.unlocked:String(hero.priority)===filter));
+      document.getElementById('heroRows').innerHTML=rows.map(({hero,index})=>`<tr>
+        <td><input type="checkbox" class="h-4 w-4 accent-amber-500" aria-label="Desbloqueado: ${escapeHtml(hero.name)}" data-path="heroes.${index}.unlocked" ${hero.unlocked?'checked':''} ${readOnly?'disabled':''}></td>
+        <td class="font-semibold text-slate-100">${escapeHtml(hero.name)}</td>
+        <td>${adminMode?select(`heroes.${index}.tier`,hero.tier,['','UR','SSR','SR']):`<span class="tag">${escapeHtml(hero.tier||'—')}</span>`}</td>
+        <td>${escapeHtml(hero.role||'—')}</td><td>${escapeHtml(hero.stars||'—')}</td>
+        <td>${escapeHtml(hero.level||'—')}</td><td>${select(`heroes.${index}.priority`,hero.priority,[1,2,3])}</td>
+        <td><button class="btn hero-detail" data-index="${index}" type="button">Detalle</button></td></tr>`).join('');
+      if (!rows.length) document.getElementById('heroRows').innerHTML='<tr><td colspan="8" class="py-8 text-center text-slate-500">No hay héroes para este filtro.</td></tr>';
+    }
+    function openHeroModal(index) {
+      const hero=state.heroes[index];
+      const modal=document.getElementById('modalRoot');
+      modal.innerHTML=`<div class="overlay" id="heroOverlay"><div class="modal-card panel rounded-2xl p-5 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="heroModalTitle">
+        <div class="flex items-start justify-between gap-4"><div><p class="text-xs uppercase tracking-widest text-amber-400">Ficha de héroe</p><h2 id="heroModalTitle" class="mt-1 text-xl font-bold">${escapeHtml(hero.name)}</h2></div><button class="btn close-modal" type="button" aria-label="Cerrar">Cerrar</button></div>
+        <div class="mt-5 grid gap-3 sm:grid-cols-2">
+          ${modalField(index,'Rol','role',hero.role)}${modalField(index,'Nivel del personaje','level',hero.level,'number')}
+          ${modalField(index,'Estrellas','stars',hero.stars,'number')}<label class="text-xs font-semibold text-slate-400">Prioridad de mejora${select(`heroes.${index}.priority`,hero.priority,[1,2,3])}</label>
+          ${adminMode?`<label class="text-xs font-semibold text-slate-400">Tier del héroe${select(`heroes.${index}.tier`,hero.tier,['','UR','SSR','SR'])}</label>`:`<div class="text-xs font-semibold text-slate-400">Tier del héroe<p class="mt-2"><span class="tag">${escapeHtml(hero.tier||'Pendiente de Admin')}</span></p></div>`}
+          <div class="sm:col-span-2"><h3 class="mb-2 text-sm font-bold text-amber-300">Equipo por pieza</h3><div class="grid gap-3 sm:grid-cols-2">${['sword','gloves','armor','boots'].map((slot)=>`<div class="grid grid-cols-[1fr_6rem] gap-2 rounded-lg border border-tactical-700 p-3"><label class="text-xs text-slate-400">${gearLabel(slot)} · tier${select(`heroes.${index}.equipment.${slot}.tier`,hero.equipment[slot].tier,['','UR','SSR','SR'])}</label><label class="text-xs text-slate-400">Nivel<input class="field field-sm mt-1" type="number" min="0" data-path="heroes.${index}.equipment.${slot}.level" value="${escapeHtml(hero.equipment[slot].level)}"></label></div>`).join('')}</div></div>
+          <div class="sm:col-span-2"><h3 class="mb-2 text-sm font-bold text-amber-300">Nivel de habilidades</h3><div class="grid gap-3 sm:grid-cols-2">${[['auto','Ataque automático'],['active','Activa'],['passive','Pasiva'],['ultimate','Definitiva']].map(([key,label])=>`<label class="text-xs text-slate-400">${label}<input class="field field-sm mt-1" data-path="heroes.${index}.skills.${key}" value="${escapeHtml(hero.skills[key])}" placeholder="Nivel"></label>`).join('')}</div></div>
+          <label class="text-xs font-semibold text-slate-400 sm:col-span-2">Notas<textarea class="field mt-1" rows="3" data-path="heroes.${index}.notes">${escapeHtml(hero.notes)}</textarea></label>
+          <label class="flex items-center gap-2 text-sm text-slate-300 sm:col-span-2"><input type="checkbox" class="h-4 w-4 accent-amber-500" data-path="heroes.${index}.unlocked" ${hero.unlocked?'checked':''}> Desbloqueado</label>
+        </div></div></div>`;
+      modal.querySelectorAll('[data-path]').forEach(el=>el.disabled=readOnly);
+      modal.querySelector('.close-modal').addEventListener('click',()=>modal.innerHTML='');
+      modal.querySelector('#heroOverlay').addEventListener('click',event=>{if(event.target.id==='heroOverlay')modal.innerHTML='';});
+    }
+    function modalField(index,label,key,value,type='text') {
+      return `<label class="text-xs font-semibold text-slate-400">${label}<input class="field mt-1" data-path="heroes.${index}.${key}" type="${type}" value="${escapeHtml(value)}"></label>`;
+    }
+    function gearLabel(slot) { return ({sword:'Espada',gloves:'Guantes',armor:'Armadura',boots:'Botas'})[slot]; }
+    function renderSpeedups() {
+      const categories=state.speedups.filter(row=>row.name!=='Universales');
+      const universalIndex=state.speedups.findIndex(row=>row.name==='Universales');
+      const universal=state.speedups[universalIndex]?.minutes||0;
+      document.getElementById('speedups').innerHTML=categories.map(row=>{
+        const index=state.speedups.indexOf(row);
+        return `<div class="rounded-xl border border-tactical-700 bg-slate-950/30 p-4"><div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-100">${escapeHtml(row.name)}</h3><span id="speedupValue-${index}" class="tag tag-amber">${formatDuration(row.minutes)}</span></div><label class="mt-3 block text-xs text-slate-500">Acelerador específico (minutos)<input class="field mt-1" type="number" min="0" data-path="speedups.${index}.minutes" value="${escapeHtml(row.minutes)}"></label><p class="mt-3 text-xs text-slate-400">Disponible para este uso con universales: <strong id="speedupAvailable-${index}" class="text-emerald-300">${formatDuration(numeric(row.minutes)+numeric(universal))}</strong></p><p class="mt-2 text-xs leading-5 text-slate-500">${escapeHtml(row.recommendation)}</p></div>`;
+      }).join('')+`<div class="rounded-xl border border-amber-800/50 bg-amber-950/20 p-4"><div class="flex items-center justify-between gap-2"><h3 class="font-bold text-amber-200">Universales</h3><span id="universalSpeedupValue" class="tag tag-amber">${formatDuration(universal)}</span></div><label class="mt-3 block text-xs text-slate-400">Aceleradores universales (minutos)<input class="field mt-1" type="number" min="0" data-path="speedups.${universalIndex}.minutes" value="${escapeHtml(universal)}"></label><p class="mt-3 text-xs leading-5 text-amber-100/70">Se suman individualmente a la categoría elegida; no se añade construcción, investigación, entrenamiento y curación entre sí.</p></div>`;
+      document.getElementById('speedupTotal').textContent=`Universales sin asignar: ${formatDuration(universal)} · Totales por objetivo abajo`;
+    }
+    function updateSpeedupDisplays() {
+      const universal=universalSpeedups();
+      state.speedups.filter(row=>row.name!=='Universales').forEach(row=>{
+        const index=state.speedups.indexOf(row);
+        const value=document.getElementById(`speedupValue-${index}`);
+        const available=document.getElementById(`speedupAvailable-${index}`);
+        if(value)value.textContent=formatDuration(row.minutes);
+        if(available)available.textContent=formatDuration(numeric(row.minutes)+universal);
+      });
+      const universalValue=document.getElementById('universalSpeedupValue');
+      if(universalValue)universalValue.textContent=formatDuration(universal);
+      document.getElementById('speedupTotal').textContent=`Universales sin asignar: ${formatDuration(universal)} · Totales por objetivo abajo`;
+    }
+    function renderResources() {
+      document.getElementById('resourceRows').innerHTML=state.resources.map((row,index)=>`<tr><td class="font-semibold">${escapeHtml(row.name)}</td><td>${input(`resources.${index}.total`,row.total,'number','min="0" step="any"')}</td><td>${select(`resources.${index}.unit`,row.unit,['K','M','B'])}</td><td>${input(`resources.${index}.notes`,row.notes)}</td></tr>`).join('');
+    }
+    function shopBudget(shop) {
+      return Math.max(0,parseCompactNumber(shop.balance)-numeric(shop.reserveValue));
+    }
+    function shopPlans(shop) {
+      let remaining=shopBudget(shop);
+      return shop.items.map(item=>{
+        if(item.kind==='Evitar')return {recommendation:'No recomendable',quantity:0};
+        if(item.kind!=='Prioritario')return {recommendation:'Sin prioridad',quantity:0};
+        const price=numeric(item.price);
+        if(!item.price||price<=0)return {recommendation:'Añade precio',quantity:0};
+        if(item.limit===''||item.limit===null||item.limit===undefined)return {recommendation:'Añade límite',quantity:0};
+        const remainingLimit=Math.max(0,Math.floor(numeric(item.limit)-numeric(item.purchased)));
+        const quantity=Math.min(remainingLimit,Math.floor(remaining/price));
+        if(quantity<=0)return {recommendation:'Reservar saldo',quantity:0};
+        remaining-=quantity*price;
+        return {recommendation:`Recomendado: ${quantity}`,quantity};
+      });
+    }
+    function renderShops() {
+      document.getElementById('shopCards').innerHTML=state.shops.map((shop,index)=>{
+        const plans=shopPlans(shop);
+        return `<article class="rounded-xl border border-tactical-700 bg-slate-950/30 p-4 sm:p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3"><div><h3 class="text-base font-bold text-slate-100">${escapeHtml(shop.name)}</h3><p class="subtle mt-1">Reseteo: ${escapeHtml(shop.cycle||'No indicado')} · Reserva mínima recomendada: ${formatNumber(shop.reserveValue)} ${escapeHtml(shop.currency||'')}</p></div>${adminMode?`<button class="btn add-shop-item" data-shop="${index}" type="button">＋ Añadir objeto</button>`:''}</div>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2"><label class="text-xs font-semibold text-slate-400">Saldo actual<input class="field mt-1" data-path="shops.${index}.balance" value="${escapeHtml(shop.balance)}" placeholder="Ej. 20k"></label>${adminMode?`<label class="text-xs font-semibold text-slate-400">Reserva mínima recomendada<input class="field mt-1" type="number" min="0" step="any" data-path="shops.${index}.reserveValue" value="${escapeHtml(shop.reserveValue)}"></label>`:''}</div>
+          <div id="shopBudget-${index}" class="mt-3 rounded-lg border border-tactical-700 bg-slate-950/50 p-3 text-xs text-slate-400">Disponible para compras sin bajar de la reserva: <strong class="text-emerald-300">${formatNumber(shopBudget(shop))}</strong></div>
+          <p class="mt-2 text-xs text-slate-500">La recomendación distribuye el presupuesto entre objetos Prioritarios respetando su orden, precio, límite y reserva mínima.</p>
+          <div class="mt-4 table-wrap"><table class="min-w-[950px]"><thead><tr><th>Objeto</th><th>Clasificación</th><th>Precio</th><th>Límite</th><th>Recomendación de IA</th>${adminMode?'<th></th>':''}<th>Comprar</th></tr></thead><tbody>${shop.items.map((item,itemIndex)=>`<tr><td>${adminMode?input(`shops.${index}.items.${itemIndex}.name`,item.name):escapeHtml(item.name)}</td><td>${adminMode?select(`shops.${index}.items.${itemIndex}.kind`,item.kind,['Prioritario','Normal','Evitar']):`<span class="tag ${item.kind==='Evitar'?'tag-red':item.kind==='Prioritario'?'tag-amber':''}">${escapeHtml(item.kind)}</span>`}</td><td><input class="field field-sm" type="number" min="0" step="any" data-path="shops.${index}.items.${itemIndex}.price" value="${escapeHtml(item.price)}" placeholder="Precio"></td><td><input class="field field-sm" type="number" min="0" step="1" data-path="shops.${index}.items.${itemIndex}.limit" value="${escapeHtml(item.limit)}" placeholder="Máx."></td><td><span id="shopPlan-${index}-${itemIndex}" class="tag ${item.kind==='Evitar'?'tag-red':item.kind==='Prioritario'?'tag-green':''}">${escapeHtml(plans[itemIndex].recommendation)}</span></td>${adminMode?`<td><button class="btn btn-danger remove-shop-item" data-shop="${index}" data-item="${itemIndex}" type="button">Eliminar</button></td>`:''}<td><button class="btn btn-amber buy-shop-item" data-shop="${index}" data-item="${itemIndex}" type="button" ${plans[itemIndex].quantity<=0?'disabled':''}>Comprar ${plans[itemIndex].quantity>0?plans[itemIndex].quantity:''}</button></td></tr>`).join('')}</tbody></table></div>
+        </article>`;
+      }).join('');
+    }
+    function updateShopRecommendations() {
+      state.shops.forEach((shop,shopIndex)=>{
+        const plans=shopPlans(shop);
+        plans.forEach((plan,itemIndex)=>{
+          const label=document.getElementById(`shopPlan-${shopIndex}-${itemIndex}`);
+          if(label)label.textContent=plan.recommendation;
+          const button=document.querySelector(`.buy-shop-item[data-shop="${shopIndex}"][data-item="${itemIndex}"]`);
+          if(button){button.disabled=plan.quantity<=0;button.textContent=plan.quantity>0?`Comprar ${plan.quantity}`:'Comprar';}
+        });
+        const budget=document.querySelector(`#shopBudget-${shopIndex} strong`);
+        if(budget)budget.textContent=formatNumber(shopBudget(shop));
+      });
+    }
+    function buyRecommendedItem(shopIndex,itemIndex) {
+      const shop=state.shops[shopIndex];
+      const plan=shopPlans(shop)[itemIndex];
+      if(!plan||plan.quantity<=0){showToast('No hay cantidad recomendable dentro del saldo, la reserva y el límite actual.',true);return;}
+      const item=shop.items[itemIndex];
+      const cost=plan.quantity*numeric(item.price);
+      shop.balance=String(Math.max(0,parseCompactNumber(shop.balance)-cost));
+      item.purchased=numeric(item.purchased)+plan.quantity;
+      persist();
+      renderAll();
+      showToast(`Compra registrada: ${plan.quantity} × ${item.name}. Saldo actualizado.`);
+    }
+    function renderAllianceCards() {
+      const currentDay=activeDay();
+      document.getElementById('allianceCards').innerHTML=days.map(day=>`<article class="panel rounded-xl p-4"><div class="mb-3 flex flex-wrap items-start justify-between gap-2"><div><h3 class="font-bold text-slate-100">${day.name} <span class="font-normal text-amber-300">· ${escapeHtml(day.focus)}</span></h3><p class="subtle mt-1">${day.missions.length?`${day.missions.length} misiones registradas`:'Sin misiones/puntuaciones registradas'}</p></div><div class="flex items-center gap-2"><span class="tag ${currentDay===day.name?'tag-green':''}">${currentDay===day.name?'Activo':'Inactivo'}</span><button class="btn ${currentDay===day.name?'btn-amber':''}" data-active-day="${day.name}" type="button" ${readOnly?'disabled':''}>Activar</button></div></div>${daySummary(day.name)}</article>`).join('');
+    }
+    function renderGuideMarkdown() {
+      const lines=['# Last Asylum Advisor — Guía Viva F2P & Alianza','',`- Santuario: Nv. ${state.account.sanctuary} · VIP ${state.account.vip} · Poder ${formatNumber(state.account.power)}`,`- Región/servidor: ${state.account.server} · Alianza: ${state.account.alliance}`,`- Edificios: ${state.buildings.map(building=>`${building.name} Nv.${building.level||'—'}${building.lockedByLevel?' (bloqueado)':''}${building.inProgress?' (en subida)':''}`).join('; ')}`,`- Aceleradores universales: ${formatDuration(universalSpeedups())}`,'','## Reglas F2P','- Enfócate en subir los edificios necesarios únicamente para subir el Santuario de nivel y conseguir más poder.','- Verifica dentro del juego los requisitos del siguiente nivel antes de gastar recursos.','- Los universales se suman individualmente al acelerador específico que elijas; no combines categorías distintas.','- Conserva las reservas mínimas configuradas en tiendas antes de comprar.','- Marca héroes con prioridad 1 y concentra ahí fragmentos, libros e insignias.','- En sábado, valora el riesgo: el evento puntúa tropas derrotadas y también registra puntos por tropa perdida.','','## Reservas y vetos de tiendas'];
+      for(const shop of state.shops) {
+        lines.push(`### ${shop.name} · Reserva mínima: ${formatNumber(shop.reserveValue)} · Saldo: ${shop.balance||'sin registrar'}`);
+        const preferred=shop.items.filter(item=>item.kind==='Prioritario').map(item=>item.name);
+        const normal=shop.items.filter(item=>item.kind==='Normal').map(item=>item.name);
+        const vetoed=shop.items.filter(item=>item.kind==='Evitar').map(item=>item.name);
+        lines.push(`- Prioritario: ${preferred.join(', ')||'sin definir'}`,`- Sin prioridad: ${normal.join(', ')||'ninguno'}`,`- Evitar: ${vetoed.join(', ')||'sin definir'}`);
+      }
+      const currentDay=activeDay();
+      lines.push('','## Día activo',`- ${currentDay}: ${days.find(day=>day.name===currentDay)?.focus||''} · ${state.dayMode==='manual'?'Selección manual':'Automático · España'}`);
+      const publishedPosts=state.guidePosts.filter(post=>post.published&&post.imageData);
+      if(publishedPosts.length) {
+        lines.push('','## Guías visuales publicadas');
+        publishedPosts.forEach(post=>{
+          const alt=post.title.replace(/[\[\]]/g,'');
+          lines.push('',`### ${post.title}`,post.caption,`![${alt}](${post.imageData})`);
+        });
+      }
+      return lines.join('\n');
+    }
+    function renderGuide() {
+      const guide=renderGuideMarkdown();
+      document.getElementById('addGuidePost').classList.toggle('hidden',!adminMode);
+      const posts=state.guidePosts.map((post,index)=>{
+        if(!adminMode&&!post.published)return '';
+        const title=adminMode?`<input class="field font-bold" data-guide-path="guidePosts.${index}.title" value="${escapeHtml(post.title)}" aria-label="Título de guía">`:`<h3 class="font-bold text-slate-100">${escapeHtml(post.title)}</h3>`;
+        const caption=adminMode?`<textarea class="field mt-2" rows="3" data-guide-path="guidePosts.${index}.caption" aria-label="Texto de guía">${escapeHtml(post.caption)}</textarea>`:`${post.caption?`<p class="mt-2 text-sm leading-6 text-slate-300">${escapeHtml(post.caption)}</p>`:''}`;
+        const actions=adminMode?`<div class="mt-3 flex flex-wrap items-center justify-between gap-2"><label class="inline-flex items-center gap-2 text-sm text-slate-300"><input class="h-4 w-4 accent-amber-500" type="checkbox" data-guide-path="guidePosts.${index}.published" ${post.published?'checked':''}> Publicada para la Alianza</label><button class="btn btn-danger remove-guide-post" data-index="${index}" type="button">Eliminar guía</button></div>`:'';
+        const image=post.imageData?`<img class="mt-3 max-h-[34rem] w-full rounded-lg border border-tactical-700 object-contain" src="${escapeHtml(post.imageData)}" alt="${escapeHtml(post.title)}">`:'<p class="mt-3 rounded-lg border border-dashed border-tactical-700 p-5 text-sm text-slate-500">Sin imagen todavía.</p>';
+        return `<article class="rounded-xl border border-tactical-700 bg-slate-950/30 p-4">${title}${caption}${image}${actions}</article>`;
+      }).join('');
+      document.getElementById('guideContent').innerHTML=`<div class="space-y-4">
+        <section class="rounded-xl border border-emerald-900/70 bg-emerald-950/20 p-4"><h3 class="font-bold text-emerald-300">Reglas F2P</h3><ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300">
+          <li>Enfócate en subir los edificios necesarios únicamente para subir el Santuario de nivel y conseguir más poder.</li>
+          <li>Reserva aceleradores específicos para su evento. Guarda los universales para hitos de alto valor.</li>
+          <li>Comprueba las reservas mínimas antes de gastar y prioriza los artículos señalados por tienda.</li>
+          <li>Marca los héroes con prioridad 1 y concentra en ellos fragmentos, libros e insignias.</li>
+          <li>En domingo, deja tropas recolectando hasta el final del día y recupera las tropas perdidas.</li>
+          <li>En sábado hay puntos por derrotar tropas, pero también se registran puntos por tropa perdida: minimiza pérdidas.</li>
+        </ul></section>
+        <section class="rounded-xl border border-tactical-700 bg-slate-950/30 p-4"><h3 class="font-bold text-slate-100">Datos de la guía</h3><p class="subtle mt-2">Santuario Nv. ${escapeHtml(state.account.sanctuary)} · VIP ${escapeHtml(state.account.vip)} · Poder ${formatNumber(state.account.power)}<br>Región/servidor ${escapeHtml(state.account.server)} · Alianza ${escapeHtml(state.account.alliance)}<br>Día activo: ${escapeHtml(activeDay())} · ${escapeHtml(days.find(day=>day.name===activeDay())?.focus||'')} · ${state.dayMode==='manual'?'Manual':'España automático'}</p></section>
+      </div><div class="space-y-4"><section class="rounded-xl border border-tactical-700 bg-slate-950/30 p-4"><h3 class="mb-3 font-bold text-slate-100">Reservas y vetos de tiendas</h3><div class="space-y-3">${state.shops.map(shop=>`<div class="rounded-lg border border-tactical-700 p-3"><div class="flex flex-wrap justify-between gap-2"><strong>${escapeHtml(shop.name)}</strong><span class="tag tag-amber">Reserva ${formatNumber(shop.reserveValue)}</span></div><p class="mt-2 text-xs leading-5 text-emerald-200"><b>Prioritario:</b> ${escapeHtml(shop.items.filter(item=>item.kind==='Prioritario').map(item=>item.name).join(', ')||'Sin definir')}</p><p class="mt-1 text-xs leading-5 text-red-200"><b>Evitar:</b> ${escapeHtml(shop.items.filter(item=>item.kind==='Evitar').map(item=>item.name).join(', ')||'Sin definir')}</p></div>`).join('')}</div></section><section class="rounded-xl border border-tactical-700 bg-slate-950/30 p-4"><h3 class="mb-3 font-bold text-slate-100">Foro · Guías de la alianza</h3><div class="space-y-4">${posts||'<p class="text-sm text-slate-500">Todavía no hay guías visuales publicadas.</p>'}</div></section></div>
+      <details class="lg:col-span-2"><summary class="cursor-pointer text-sm font-semibold text-amber-300">Ver Markdown completo</summary><pre class="mt-3 overflow-auto whitespace-pre-wrap rounded-lg border border-tactical-700 bg-slate-950 p-4 text-xs leading-5 text-slate-300">${escapeHtml(guide)}</pre></details>`;
+    }
+    function renderAll() {
+      document.getElementById('readBanner').classList.add('hidden');
+      document.getElementById('readBanner').textContent=adminMode
+        ?'Admin (editor): configuración de edificios, tiers de héroes y catálogo/reservas de tiendas.'
+        :'Alianza: puedes actualizar tu perfil, edificios, investigación, héroes, inventario, día activo y compras.';
+      document.getElementById('modeBadge').textContent=adminMode?'Admin (editor)':'Alianza';
+      document.getElementById('modeBadge').className=`tag ${adminMode?'tag-amber':'tag-green'}`;
+      document.getElementById('modeToggle').textContent=adminMode?'Volver a Alianza':'Admin (editor)';
+      document.getElementById('changePinBtn').classList.toggle('hidden',!adminMode);
+      document.getElementById('importBtn').disabled=!adminMode;
+      document.getElementById('importBtn').classList.toggle('hidden',!adminMode);
+      document.getElementById('addBuilding').classList.toggle('hidden',!adminMode);
+      document.querySelectorAll('#modalRoot [data-path]').forEach(control=>control.disabled=readOnly);
+      renderAccount();renderTroops();renderKpis();renderQuickDays();renderRecommendations();
+      renderBuildings();renderResearch();renderHeroes();renderSpeedups();renderResources();renderAllianceCards();renderShops();
+      renderGuide();
+    }
+    function handleDataChange(event) {
+      const element=event.target;
+      if (!element.dataset.path || readOnly) return;
+      if(isAdminPath(element.dataset.path)&&!adminMode) {
+        return;
+      }
+      let value=element.type==='checkbox'?element.checked:element.value;
+      if (element.type==='number') value=value===''?'':Number(value);
+      setPath(state,element.dataset.path,value);
+      if(element.dataset.path==='account.sanctuary') state.account.sanctuary=numeric(value);
+      persist();
+      renderKpis();renderRecommendations();
+      if (event.type==='input') {
+        if(element.dataset.path.startsWith('speedups.')) updateSpeedupDisplays();
+        if(element.dataset.path.startsWith('resources.')) return;
+        if(element.dataset.path.startsWith('shops.')) updateShopRecommendations();
+        if(element.dataset.path.startsWith('research.')) {
+          const index=Number(element.dataset.path.split('.')[1]);
+          const row=state.research[index];
+          const card=document.querySelectorAll('#researchCards article')[index];
+          if(card&&row) {
+            card.querySelector('.tag').textContent=`${Math.min(100,Math.max(0,numeric(row.progress)))}%`;
+            card.querySelector('.progress > span').style.width=`${Math.min(100,Math.max(0,numeric(row.progress)))}%`;
+          }
+        }
+        return;
+      }
+      renderAll();
+    }
+    function downloadJson() {
+      const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(blob);link.download='last-asylum-advisor.json';link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+      showToast('JSON exportado.');
+    }
+    async function importJson(file) {
+      try {
+        const parsed=JSON.parse(await file.text());
+        state=mergeState(clone(initialState),parsed);
+        persist();renderAll();showToast('Datos importados y guardados en este navegador.');
+      } catch(error) {
+        console.error('Error al importar JSON:',error);
+        showToast('No se pudo importar el archivo: '+error.message,true);
+      }
+    }
+    async function compressGuideImage(file) {
+      if(!file.type.startsWith('image/')) throw new Error('Selecciona un archivo de imagen.');
+      if(file.size>10*1024*1024) throw new Error('La imagen original debe pesar menos de 10 MB.');
+      const source=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onerror=()=>reject(new Error('No se pudo leer la imagen.'));
+        reader.onload=()=>resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+      const image=await new Promise((resolve,reject)=>{
+        const element=new Image();
+        element.onerror=()=>reject(new Error('El archivo no contiene una imagen válida.'));
+        element.onload=()=>resolve(element);
+        element.src=source;
+      });
+      const scale=Math.min(1,1400/Math.max(image.width,image.height));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(image.width*scale));
+      canvas.height=Math.max(1,Math.round(image.height*scale));
+      const context=canvas.getContext('2d');
+      if(!context)throw new Error('El navegador no pudo procesar la imagen.');
+      context.fillStyle='#ffffff';
+      context.fillRect(0,0,canvas.width,canvas.height);
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      const data=canvas.toDataURL('image/jpeg',.82);
+      if(data.length>1_400_000)throw new Error('La imagen sigue siendo demasiado pesada. Reduce su tamaño y vuelve a intentarlo.');
+      return data;
+    }
+    function handleGuidePostChange(event) {
+      const element=event.target;
+      if(!element.dataset.guidePath||!adminMode)return;
+      let value=element.type==='checkbox'?element.checked:element.value;
+      setPath(state,element.dataset.guidePath,value);
+      persist();
+      if(event.type==='change')renderGuide();
+    }
+    async function copyText(id) {
+      const text=document.getElementById(id).value;
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+        else {
+          const el=document.getElementById(id);el.focus();el.select();
+          if (!document.execCommand('copy')) throw new Error('El navegador no permitió copiar.');
+        }
+        showToast('Texto copiado al portapapeles.');
+      } catch(error) { showToast('No se pudo copiar: '+error.message,true); }
+    }
+    function addBuilding() {
+      state.buildings.push({name:`Nuevo edificio ${state.buildings.length+1}`,level:'',inProgress:false,notes:''});
+      persist();renderBuildings();
+    }
+    function activateManualDay(dayName) {
+      state.activeDay=dayName;
+      state.dayMode='manual';
+      persist();
+      renderAll();
+    }
+    function switchToSpainDay() {
+      state.dayMode='auto';
+      state.activeDay='';
+      persist();
+      renderAll();
+    }
+    function addShopItem(shopIndex) {
+      state.shops[shopIndex].items.push({name:'Nuevo objeto',kind:'Normal',price:'',quantity:0,buy:false});
+      persist();renderShops();renderGuide();
+    }
+    function openAdminDialog(changePin=false) {
+      const currentPin=localStorage.getItem(ADMIN_PIN_KEY);
+      const firstSetup=!currentPin;
+      const fields=[];
+      if(!firstSetup) fields.push(`<label class="mt-4 block text-xs font-semibold text-slate-400">PIN actual<input class="field mt-1" name="currentPin" type="password" inputmode="numeric" autocomplete="current-password" required></label>`);
+      if(firstSetup||changePin) {
+        fields.push(`<label class="mt-4 block text-xs font-semibold text-slate-400">${firstSetup?'Crea':'Nuevo'} PIN (mínimo 4 caracteres)<input class="field mt-1" name="newPin" type="password" minlength="4" autocomplete="new-password" required></label>`);
+        fields.push(`<label class="mt-3 block text-xs font-semibold text-slate-400">Repite el PIN<input class="field mt-1" name="confirmPin" type="password" minlength="4" autocomplete="new-password" required></label>`);
+      }
+      const modal=document.getElementById('modalRoot');
+      modal.innerHTML=`<div class="overlay" id="adminOverlay"><form id="adminForm" class="modal-card panel rounded-2xl p-5 sm:p-6">
+        <div class="flex items-start justify-between gap-4"><div><p class="text-xs uppercase tracking-widest text-amber-400">${firstSetup?'Configuración inicial':'Acceso protegido'}</p><h2 class="mt-1 text-xl font-bold">${changePin?'Cambiar PIN de Admin':firstSetup?'Configura Admin (editor)':'Entrar a Admin (editor)'}</h2></div><button class="btn close-admin" type="button">Cerrar</button></div>
+        <p class="subtle mt-3">El PIN se guarda en este navegador. Es una barrera local, no autenticación segura: alguien con acceso al archivo o al almacenamiento del navegador puede modificarla.</p>
+        ${fields.join('')}
+        <p id="adminError" class="mt-3 hidden text-sm text-red-300" role="alert"></p>
+        <div class="mt-5 flex justify-end gap-2"><button class="btn close-admin" type="button">Cancelar</button><button class="btn btn-amber" type="submit">${changePin?'Guardar PIN':firstSetup?'Crear PIN y entrar':'Entrar'}</button></div>
+      </form></div>`;
+      modal.querySelectorAll('.close-admin').forEach(button=>button.addEventListener('click',()=>modal.innerHTML=''));
+      modal.querySelector('#adminOverlay').addEventListener('click',event=>{if(event.target.id==='adminOverlay')modal.innerHTML='';});
+      modal.querySelector('#adminForm').addEventListener('submit',event=>{
+        event.preventDefault();
+        const form=new FormData(event.currentTarget);
+        const entered=form.get('currentPin');
+        const next=form.get('newPin');
+        const confirm=form.get('confirmPin');
+        const error=document.getElementById('adminError');
+        if(!firstSetup&&entered!==currentPin){error.textContent='El PIN actual no es correcto.';error.classList.remove('hidden');return;}
+        if(firstSetup||changePin) {
+          if(String(next||'').length<4){error.textContent='El PIN debe tener al menos 4 caracteres.';error.classList.remove('hidden');return;}
+          if(next!==confirm){error.textContent='Los PIN no coinciden.';error.classList.remove('hidden');return;}
+          localStorage.setItem(ADMIN_PIN_KEY,String(next));
+        }
+        modal.innerHTML='';
+        if(!changePin){adminMode=true;readOnly=false;renderAll();}
+        showToast(changePin?'PIN de Admin actualizado.':'Sesión de Admin iniciada.');
+      });
+      modal.querySelector('input')?.focus();
+    }
+    document.addEventListener('input',handleDataChange);
+    document.addEventListener('change',handleDataChange);
+    document.addEventListener('input',handleGuidePostChange);
+    document.addEventListener('change',handleGuidePostChange);
+    document.addEventListener('click',event=>{
+      const dayButton=event.target.closest('[data-active-day]');
+      if(dayButton&&!readOnly){activateManualDay(dayButton.dataset.activeDay);return;}
+      const detail=event.target.closest('.hero-detail');
+      if(detail){const index=Number(detail.dataset.index);document.getElementById('modalRoot').innerHTML='';openHeroModal(index);document.getElementById('heroOverlay').dataset.heroIndex=String(index);return;}
+      const remove=event.target.closest('.remove-building');
+      if(remove&&adminMode){state.buildings.splice(Number(remove.dataset.index),1);persist();renderBuildings();renderRecommendations();return;}
+      const addItem=event.target.closest('.add-shop-item');
+      if(addItem&&adminMode){addShopItem(Number(addItem.dataset.shop));return;}
+      const removeItem=event.target.closest('.remove-shop-item');
+      if(removeItem&&adminMode){state.shops[Number(removeItem.dataset.shop)].items.splice(Number(removeItem.dataset.item),1);persist();renderShops();renderGuide();return;}
+      const buyItem=event.target.closest('.buy-shop-item');
+      if(buyItem){buyRecommendedItem(Number(buyItem.dataset.shop),Number(buyItem.dataset.item));return;}
+      const removePost=event.target.closest('.remove-guide-post');
+      if(removePost&&adminMode){state.guidePosts.splice(Number(removePost.dataset.index),1);persist();renderGuide();return;}
+      const copy=event.target.closest('.copy-btn');
+      if(copy){copyText(copy.dataset.copy);return;}
+    });
+    document.getElementById('modeToggle').addEventListener('click',()=>{
+      if(adminMode){adminMode=false;readOnly=false;document.getElementById('modalRoot').innerHTML='';renderAll();return;}
+      openAdminDialog();
+    });
+    document.getElementById('changePinBtn').addEventListener('click',()=>{if(adminMode)openAdminDialog(true);});
+    document.getElementById('exportBtn').addEventListener('click',downloadJson);
+    document.getElementById('importBtn').addEventListener('click',()=>{if(adminMode)document.getElementById('importFile').click();});
+    document.getElementById('importFile').addEventListener('change',event=>{const file=event.target.files?.[0];if(file&&adminMode)importJson(file);event.target.value='';});
+    document.getElementById('addBuilding').addEventListener('click',()=>{if(adminMode)addBuilding();});
+    document.getElementById('addGuidePost').addEventListener('click',()=>{if(adminMode)document.getElementById('guideImageFile').click();});
+    document.getElementById('guideImageFile').addEventListener('change',async event=>{
+      const file=event.target.files?.[0];
+      event.target.value='';
+      if(!file||!adminMode)return;
+      try {
+        const imageData=await compressGuideImage(file);
+        state.guidePosts.push({id:makeId(),title:file.name.replace(/\.[^.]+$/,''),caption:'',imageData,published:true});
+        persist();renderGuide();
+        showToast('Guía visual añadida y publicada.');
+      } catch(error) {
+        console.error('Error al procesar imagen de guía:',error);
+        showToast(error.message,true);
+      }
+    });
+    document.getElementById('useSpainDay').addEventListener('click',()=>{if(!readOnly)switchToSpainDay();});
+    document.getElementById('useSpainDayAlliance').addEventListener('click',()=>{if(!readOnly)switchToSpainDay();});
+    document.getElementById('heroFilter').addEventListener('change',renderHeroes);
+    document.getElementById('copyGuide').addEventListener('click',async()=>{
+      try {
+        const markdown=renderGuideMarkdown();
+        if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(markdown);
+        else {
+          const temp=document.createElement('textarea');temp.value=markdown;temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);temp.select();
+          if(!document.execCommand('copy')) throw new Error('El navegador no permitió copiar.');
+          temp.remove();
+        }
+        showToast('Guía Markdown copiada.');
+      } catch(error) { showToast('No se pudo copiar la guía: '+error.message,true); }
+    });
+    renderTabs();
+    renderAll();
+  })();
+  </script>
+</body>
+</html>

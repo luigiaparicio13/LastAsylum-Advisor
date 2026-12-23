@@ -55,6 +55,9 @@
     .progress > span { display:block; height:100%; background:linear-gradient(90deg,#f59e0b,#10b981); border-radius:99px; }
     .mission-row + .mission-row { border-top:1px solid #1e2b42; }
     .tab-panel[hidden] { display:none; }
+    .hero-card { border:1px solid #263752; border-radius:.7rem; background:#0a1221; }
+    .hero-slot { min-height:5.25rem; border:1px solid #34445e; border-radius:.7rem; background:#0a1221; }
+    .priority-item { border:1px solid #263752; border-radius:.7rem; background:#0a1221; }
     #toast { position:fixed; right:1rem; bottom:1rem; z-index:80; max-width:min(28rem,calc(100vw - 2rem)); }
     .overlay { position:fixed; inset:0; display:grid; place-items:center; z-index:70; padding:1rem; background:#020617cc; backdrop-filter:blur(5px); }
     .modal-card { width:min(42rem,100%); max-height:90vh; overflow:auto; }
@@ -96,7 +99,7 @@
       <button class="nav-btn active" data-tab="dashboard">Resumen &amp; Motor IA</button>
       <button class="nav-btn" data-tab="buildings">Edificios</button>
       <button class="nav-btn" data-tab="research">Investigación</button>
-      <button class="nav-btn" data-tab="heroes">Héroes (29)</button>
+      <button class="nav-btn" data-tab="heroes">Héroes y escuadrones</button>
       <button class="nav-btn" data-tab="inventory">Inventario y Aceleradores</button>
       <button class="nav-btn" data-tab="alliance">Días de Alianza</button>
       <button class="nav-btn" data-tab="shops">Tiendas y Divisas</button>
@@ -179,24 +182,31 @@
       </section>
 
       <section id="tab-heroes" class="tab-panel space-y-5" hidden>
-        <div class="panel rounded-xl p-4 sm:p-5">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div><h2 class="section-title">Roster F2P · 29 héroes</h2><p class="subtle mt-1">Marca los héroes desbloqueados y registra equipo, estrellas, nivel y habilidades.</p></div>
-            <div class="flex flex-wrap items-center gap-2">
-              <label class="text-xs text-slate-400">Filtro
-                <select id="heroFilter" class="field field-sm mt-1">
-                  <option value="all">Todos</option><option value="1">Prioridad 1</option><option value="2">Prioridad 2</option><option value="3">Prioridad 3</option><option value="unlocked">Solo desbloqueados</option>
-                </select>
-              </label>
+        <div class="grid gap-4 2xl:grid-cols-[minmax(250px,.85fr)_minmax(480px,1.7fr)_minmax(280px,.95fr)]">
+          <section class="panel rounded-xl p-4">
+            <div class="flex items-start justify-between gap-2"><div><h2 class="section-title">Inventario de héroes</h2><p class="subtle mt-1">Selecciona un héroe para editarlo o añadirlo al escuadrón activo.</p></div><span class="tag tag-amber">29</span></div>
+            <div class="mt-4 space-y-2">
+              <input id="heroSearch" class="field field-sm" type="search" placeholder="Buscar héroe…" aria-label="Buscar héroe">
+              <div class="grid grid-cols-2 gap-2">
+                <select id="heroFactionFilter" class="field field-sm" aria-label="Filtrar por facción"><option value="">Todas las facciones</option><option>Guerrero</option><option>Montaraz</option><option>Brujo</option></select>
+                <select id="heroRoleFilter" class="field field-sm" aria-label="Filtrar por rol"><option value="">Todos los roles</option><option>Tanque</option><option>Soporte</option><option>DPS/carry</option></select>
+              </div>
+              <label class="block text-xs text-slate-400">Añadir al<select id="selectedSquad" class="field field-sm mt-1"><option value="0">Escuadrón 1</option><option value="1">Escuadrón 2</option><option value="2">Escuadrón 3</option><option value="3">Escuadrón 4</option></select></label>
             </div>
-          </div>
-          <p class="mb-3 text-xs text-slate-400">Prioridad 1 = mejorar primero · 2 = siguiente · 3 = menos prioritario. El tier UR/SSR/SR se configura en Admin.</p>
-          <div class="table-wrap mt-4">
-            <table class="min-w-[1000px]">
-              <thead><tr><th>Desbloqueado</th><th>Héroe</th><th>Tier</th><th>Rol</th><th>Estrellas</th><th>Nivel</th><th>Prioridad</th><th></th></tr></thead>
-              <tbody id="heroRows"></tbody>
-            </table>
-          </div>
+            <div id="heroInventory" class="mt-4 grid grid-cols-2 gap-2"></div>
+          </section>
+          <section class="panel rounded-xl p-4">
+            <div class="mb-4"><h2 class="section-title">Formaciones</h2><p class="subtle mt-1">Cuatro escuadrones · 2 posiciones delanteras y 3 traseras.</p></div>
+            <div id="squadTabs" class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+            <div id="activeSquad"></div>
+          </section>
+          <aside class="space-y-4">
+            <section id="formationSuggestions" class="panel rounded-xl p-4"></section>
+            <section class="panel rounded-xl p-4">
+              <div class="mb-3"><h2 class="section-title">Prioridades de mejora</h2><p class="subtle mt-1">Sugerencias según poder, posición, equilibrio y rol. Reordénalas a tu gusto.</p></div>
+              <div id="upgradePriorities" class="space-y-2"></div>
+            </section>
+          </aside>
         </div>
       </section>
 
@@ -320,6 +330,23 @@
       'Taller de Equipamiento','Torre de Vigilancia','Taller de Cuervo','Taller de Epígrafes'
     ];
     const heroNames = ['Arturo','Harper','Marlena','Joker','Cynthia','Sombra','Daskal','Zoya','Luis','Dama Roja','Bell','Ulfrid','Annie','Claire','Celia','Bella','Estelar','Lucio','Kesso','Griffith','Ash','Hastar','Sivir','Grenwald','Bestar','Durant','William','Robin','Kafa'];
+    const heroProfiles = {
+      Arturo:{faction:'Guerrero',role:'Tanque',tier:'UR'}, Harper:{faction:'Guerrero',role:'Soporte',tier:'UR'},
+      Marlena:{faction:'Guerrero',role:'DPS/carry',tier:'UR'}, Joker:{faction:'Brujo',role:'DPS/carry',tier:'UR'},
+      Cynthia:{faction:'Montaraz',role:'DPS/carry',tier:'UR'}, Sombra:{faction:'Montaraz',role:'Tanque / Híbrido',tier:'UR'},
+      Daskal:{faction:'Guerrero',role:'Tanque / Híbrido',tier:'UR'}, Zoya:{faction:'Guerrero',role:'DPS/carry',tier:'UR'},
+      Luis:{faction:'Montaraz',role:'Tanque',tier:'UR'}, 'Dama Roja':{faction:'Montaraz',role:'DPS/carry',tier:'UR'},
+      Bell:{faction:'Montaraz',role:'Soporte',tier:'UR'}, Ulfrid:{faction:'Brujo',role:'Tanque',tier:'UR'},
+      Annie:{faction:'Brujo',role:'DPS/carry',tier:'UR'}, Claire:{faction:'Guerrero',role:'DPS/carry',tier:'SSR'},
+      Celia:{faction:'Guerrero',role:'Soporte',tier:'SSR'}, Bella:{faction:'Guerrero',role:'Tanque',tier:'SSR'},
+      Estelar:{faction:'Brujo',role:'Soporte',tier:'SSR'}, Lucio:{faction:'Guerrero',role:'Tanque',tier:'SSR'},
+      Kesso:{faction:'Guerrero',role:'DPS/carry',tier:'SSR'}, Griffith:{faction:'Montaraz',role:'Tanque',tier:'SSR'},
+      Ash:{faction:'Montaraz',role:'DPS/carry',tier:'SSR'}, Hastar:{faction:'Brujo',role:'Tanque',tier:'SSR'},
+      Sivir:{faction:'Guerrero',role:'DPS/carry',tier:'SSR'}, Grenwald:{faction:'Brujo',role:'DPS/carry',tier:'SSR'},
+      Bestar:{faction:'Montaraz',role:'DPS/carry',tier:'SSR'}, Durant:{faction:'Guerrero',role:'Tanque',tier:'SR'},
+      William:{faction:'Guerrero',role:'DPS/carry',tier:'SR'}, Robin:{faction:'Montaraz',role:'DPS/carry',tier:'SR'},
+      Kafa:{faction:'Brujo',role:'DPS/carry',tier:'SR'}
+    };
     const researchNames = ['Desarrollo','Economía','Héroes','Soldado','Desarrollo Completo','Economía Próspera','Escuadrón 1','Escuadrón 2','Escuadrón 3','Escuadrón 4','Duelo de Alianzas','Transporte de Caravana','Tropa de Elite','Tácticas Ofensivas','Tácticas Defensivas'];
     const shopsSeed = [
       {name:'Diamantes',balance:'',cycle:'',reserve:'',prior:['Acuerdo comercial','Reubicación de Alianza','Reubicación Directa'],avoid:['10k de grano','10k de madera','10k de hierbas','Boleto de reclutamiento','Boleto de reclutamiento de sobrevivientes']},
@@ -336,7 +363,8 @@
       dayMode:'auto',
       buildings:buildingNames.map((name)=>({name,level:name==='Santuario'?27:name==='Muralla'?23:'',inProgress:false,lockedByLevel:name==='Escuadrón 4'||name==='Enfermería 4',notes:name==='Santuario'?'Objetivo principal · En espera':''})),
       research:researchNames.map(name=>({name,progress:0,technology:'',lockedByLevel:false,priority:'Sin definir',notes:''})),
-      heroes:heroNames.map(name=>({name,unlocked:false,tier:'',role:'',stars:'',level:'',skills:{auto:'',active:'',passive:'',ultimate:''},equipment:{sword:{tier:'',level:''},gloves:{tier:'',level:''},armor:{tier:'',level:''},boots:{tier:'',level:''}},priority:3,notes:''})),
+      heroes:heroNames.map(name=>({name,...heroProfiles[name],unlocked:false,power:'',stars:'',level:'',imageUrl:'',gearFocus:heroProfiles[name].role.includes('Tanque')?'tank':heroProfiles[name].role==='DPS/carry'?'dps':'manual',gearPriority:'',skills:{auto:'',active:'',passive:'',ultimate:''},equipment:{sword:{tier:'',level:''},gloves:{tier:'',level:''},armor:{tier:'',level:''},boots:{tier:'',level:''}},priority:3,notes:''})),
+      squads:Array.from({length:4},(_,index)=>({name:`Escuadrón ${index+1}`,slots:{frontLeft:'',frontRight:'',rearLeft:'',rearCenter:'',rearRight:''},priorityOrder:[]})),
       speedups:[{name:'Construcción',minutes:0,recommendation:'Usar en día de construcción o cuello de botella'},{name:'Investigación',minutes:0,recommendation:'Reservar para día de tecnología'},{name:'Entrenamiento',minutes:0,recommendation:'Reservar para día de tropas'},{name:'Curación',minutes:0,recommendation:'Guardar para guerras / eventos PVP'},{name:'Universales',minutes:0,recommendation:'Guardar para hitos de alto valor'}],
       resources:[{name:'Grano',total:0,unit:'M',notes:''},{name:'Madera',total:0,unit:'M',notes:''},{name:'Hierba',total:0,unit:'M',notes:''},{name:'Antídoto',total:0,unit:'M',notes:''},{name:'Diamante',total:0,unit:'M',notes:''}],
       guidePosts:[],
@@ -345,6 +373,7 @@
     let state = loadState();
     let readOnly = false;
     let adminMode = false;
+    let selectedSquadIndex = 0;
     let toastTimer;
 
     function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -379,13 +408,40 @@
       base.research=mergeRows(base.research,initialState.research).map((row,index)=>({...row,name:initialState.research[index]?.name||row.name,lockedByLevel:Boolean(row.lockedByLevel)}));
       base.heroes=mergeRows(base.heroes,initialState.heroes).map(hero=>({
         ...hero,
-        tier:hero.tier||'',
+        faction:hero.faction||heroProfiles[hero.name]?.faction||'',
+        role:hero.role||heroProfiles[hero.name]?.role||'',
+        tier:hero.tier||heroProfiles[hero.name]?.tier||'',
+        power:hero.power??'',
+        imageUrl:typeof hero.imageUrl==='string'?hero.imageUrl:'',
+        gearFocus:['tank','dps','manual'].includes(hero.gearFocus)?hero.gearFocus:(heroProfiles[hero.name]?.role.includes('Tanque')?'tank':heroProfiles[hero.name]?.role==='DPS/carry'?'dps':'manual'),
+        gearPriority:typeof hero.gearPriority==='string'?hero.gearPriority:'',
         priority:typeof hero.priority==='number'?hero.priority:hero.priority==='Núcleo'?1:hero.priority==='Reserva'?2:3,
         skills:hero.skills&&typeof hero.skills==='object'?{auto:'',active:'',passive:'',ultimate:'',...hero.skills}:{auto:'',active:'',passive:'',ultimate:''},
         equipment:Object.fromEntries(['sword','gloves','armor','boots'].map(slot=>[slot,{
           tier:hero.equipment?.[slot]?.tier|| (['UR','SSR','SR'].includes(hero.equipment?.[slot]?.type)?hero.equipment[slot].type:''),
           level:hero.equipment?.[slot]?.level||''
         }]))
+      }));
+      const heroesAlreadyAssigned=new Set();
+      base.squads=initialState.squads.map((defaultSquad,index)=>{
+        const squad=Array.isArray(incoming.squads)?incoming.squads[index]:null;
+        const slots=squad?.slots&&typeof squad.slots==='object'?squad.slots:{};
+        return {
+          ...clone(defaultSquad),
+          ...(squad&&typeof squad==='object'?squad:{}),
+          name:defaultSquad.name,
+          slots:Object.fromEntries(Object.keys(defaultSquad.slots).map(position=>{
+            const name=slots[position];
+            if(!heroNames.includes(name)||heroesAlreadyAssigned.has(name)) return [position,''];
+            heroesAlreadyAssigned.add(name);
+            return [position,name];
+          })),
+          priorityOrder:Array.isArray(squad?.priorityOrder)?squad.priorityOrder.filter(key=>typeof key==='string'):[]
+        };
+      });
+      base.squads.forEach(squad=>Object.values(squad.slots).forEach(name=>{
+        const hero=base.heroes.find(item=>item.name===name);
+        if(hero) hero.unlocked=true;
       }));
       base.resources=(Array.isArray(base.resources)?base.resources:clone(initialState.resources)).filter(row=>row.name!=='Resistencia').map((row,index)=>({
         ...clone(initialState.resources.find(item=>item.name===row.name)||initialState.resources[index]||{}),
@@ -407,7 +463,7 @@
       }));
       base.resources=base.resources.length?base.resources:clone(initialState.resources);
       base.dayMode=base.dayMode|| (incoming.activeDay?'manual':'auto');
-      if (!base.account || !Array.isArray(base.buildings) || !Array.isArray(base.heroes) || !Array.isArray(base.research) || !Array.isArray(base.shops) || !Array.isArray(base.speedups) || !Array.isArray(base.resources)) throw new Error('El archivo no tiene la estructura de Last Asylum Advisor.');
+      if (!base.account || !Array.isArray(base.buildings) || !Array.isArray(base.heroes) || !Array.isArray(base.squads) || !Array.isArray(base.research) || !Array.isArray(base.shops) || !Array.isArray(base.speedups) || !Array.isArray(base.resources)) throw new Error('El archivo no tiene la estructura de Last Asylum Advisor.');
       return base;
     }
     function persist() {
@@ -446,6 +502,7 @@
     function isAdminPath(path) {
       return /^buildings\.\d+\.name$/.test(path) ||
         /^heroes\.\d+\.tier$/.test(path) ||
+        /^heroes\.\d+\.imageUrl$/.test(path) ||
         /^shops\.\d+\.reserve(Value)?$/.test(path) ||
         /^shops\.\d+\.items\.\d+\.(name|kind)$/.test(path);
     }
@@ -466,7 +523,11 @@
       return `<input class="field field-sm" type="${type}" value="${escapeHtml(value)}" data-path="${path}" ${extra}${readOnly?' disabled':''}>`;
     }
     function select(path,value,options) {
-      return `<select class="field field-sm" data-path="${path}" ${readOnly?'disabled':''}>${options.map(option=>`<option value="${escapeHtml(option)}" ${String(value)===String(option)?'selected':''}>${escapeHtml(option)}</option>`).join('')}</select>`;
+      return `<select class="field field-sm" data-path="${path}" ${readOnly?'disabled':''}>${options.map(option=>{
+        const optionValue=typeof option==='object'?option.value:option;
+        const label=typeof option==='object'?option.label:option;
+        return `<option value="${escapeHtml(optionValue)}" ${String(value)===String(optionValue)?'selected':''}>${escapeHtml(label)}</option>`;
+      }).join('')}</select>`;
     }
     function renderTabs() {
       document.querySelectorAll('.nav-btn').forEach(button=>button.addEventListener('click',()=>{
@@ -576,28 +637,205 @@
       document.getElementById('researchAdvice').innerHTML=`<strong>Orientación según tu perfil · Santuario Nv. ${currentLevel||'—'}</strong><p class="mt-1">${escapeHtml(advice)}</p><p class="mt-2 text-xs text-amber-200/75">Sin API oficial ni ramas específicas cargadas no puedo consultar el estado/meta en vivo del juego. Esta sugerencia se basa únicamente en los datos y porcentajes que registres aquí; no es una recomendación verificada de requisitos.</p>`;
     }
     function renderHeroes() {
-      const filter=document.getElementById('heroFilter').value;
-      const rows=state.heroes.map((hero,index)=>({hero,index})).filter(({hero})=>filter==='all'||(filter==='unlocked'?hero.unlocked:String(hero.priority)===filter));
-      document.getElementById('heroRows').innerHTML=rows.map(({hero,index})=>`<tr>
-        <td><input type="checkbox" class="h-4 w-4 accent-amber-500" aria-label="Desbloqueado: ${escapeHtml(hero.name)}" data-path="heroes.${index}.unlocked" ${hero.unlocked?'checked':''} ${readOnly?'disabled':''}></td>
-        <td class="font-semibold text-slate-100">${escapeHtml(hero.name)}</td>
-        <td>${adminMode?select(`heroes.${index}.tier`,hero.tier,['','UR','SSR','SR']):`<span class="tag">${escapeHtml(hero.tier||'—')}</span>`}</td>
-        <td>${escapeHtml(hero.role||'—')}</td><td>${escapeHtml(hero.stars||'—')}</td>
-        <td>${escapeHtml(hero.level||'—')}</td><td>${select(`heroes.${index}.priority`,hero.priority,[1,2,3])}</td>
-        <td><button class="btn hero-detail" data-index="${index}" type="button">Detalle</button></td></tr>`).join('');
-      if (!rows.length) document.getElementById('heroRows').innerHTML='<tr><td colspan="8" class="py-8 text-center text-slate-500">No hay héroes para este filtro.</td></tr>';
+      const query=document.getElementById('heroSearch').value.trim().toLocaleLowerCase('es');
+      const faction=document.getElementById('heroFactionFilter').value;
+      const role=document.getElementById('heroRoleFilter').value;
+      const rows=state.heroes.map((hero,index)=>({hero,index})).filter(({hero})=>
+        (!query||hero.name.toLocaleLowerCase('es').includes(query))&&
+        (!faction||hero.faction===faction)&&
+        (!role||(role==='Tanque'?hero.role.includes('Tanque'):hero.role===role))
+      );
+      document.getElementById('heroInventory').innerHTML=rows.map(({hero,index})=>{
+        const squadIndex=squadContaining(hero.name);
+        const portrait=safeImageUrl(hero.imageUrl);
+        return `<article class="hero-card min-w-0 p-2">
+          <button class="hero-detail block w-full text-left" data-index="${index}" type="button">
+            ${portrait?`<img class="mb-2 aspect-[4/3] w-full rounded-md object-cover" src="${escapeHtml(portrait)}" alt="" loading="lazy">`:`<div class="mb-2 grid aspect-[4/3] place-items-center rounded-md bg-slate-900 text-3xl">${factionIcon(hero.faction)}</div>`}
+            <span class="block truncate text-sm font-bold text-slate-100">${escapeHtml(hero.name)}</span>
+            <span class="mt-1 flex flex-wrap gap-1"><span class="tag">${factionIcon(hero.faction)} ${escapeHtml(hero.faction)}</span><span class="tag">${roleIcon(hero.role)} ${escapeHtml(hero.role)}</span></span>
+            <span class="mt-1 block text-[.7rem] text-slate-400">${escapeHtml(hero.tier||'—')} · ${numeric(hero.stars)?`${escapeHtml(hero.stars)}★`:'Sin estrellas'} · Poder ${numeric(hero.power)?formatNumber(hero.power):'—'}</span>
+          </button>
+          ${squadIndex>=0?`<p class="mt-2 truncate text-center text-[.68rem] text-emerald-300">${escapeHtml(state.squads[squadIndex].name)}</p>`:`<button class="btn mt-2 w-full !px-1 !py-1.5 text-xs add-hero-to-squad" data-index="${index}" type="button" ${readOnly?'disabled':''}>＋ Añadir</button>`}
+        </article>`;
+      }).join('')||'<p class="col-span-2 py-8 text-center text-sm text-slate-500">No hay héroes que coincidan con los filtros.</p>';
+      renderSquads();
+      renderFormationSuggestions();
+      renderUpgradePriorities();
+    }
+    function factionIcon(faction) { return ({Guerrero:'🛡️',Montaraz:'🏹',Brujo:'🔮'})[faction]||'✦'; }
+    function roleIcon(role) { return role.includes('Tanque')?'🛡️':role==='Soporte'?'✚':'⚔️'; }
+    function safeImageUrl(value) {
+      try {
+        const url=new URL(value,location.href);
+        return url.protocol==='https:'?url.href:'';
+      } catch { return ''; }
+    }
+    function squadContaining(name) {
+      return state.squads.findIndex(squad=>Object.values(squad.slots).includes(name));
+    }
+    function isTank(hero) { return hero.role.includes('Tanque'); }
+    function isCarry(hero) { return hero.role==='DPS/carry'; }
+    function isSupport(hero) { return hero.role==='Soporte'; }
+    function squadSlotNames() {
+      return {frontLeft:'Delante · izquierda',frontRight:'Delante · derecha',rearLeft:'Atrás · izquierda',rearCenter:'Atrás · centro',rearRight:'Atrás · derecha'};
+    }
+    function renderSquads() {
+      document.getElementById('squadTabs').innerHTML=state.squads.map((squad,index)=>`<button class="btn ${selectedSquadIndex===index?'btn-amber':''} select-squad" data-index="${index}" type="button">${escapeHtml(squad.name)} <span class="text-xs">${Object.values(squad.slots).filter(Boolean).length}/5</span></button>`).join('');
+      const squad=state.squads[selectedSquadIndex];
+      const slotNames=squadSlotNames();
+      const assignedElsewhere=new Set(state.squads.flatMap((other,index)=>index===selectedSquadIndex?[]:Object.values(other.slots)));
+      const options=state.heroes.filter(hero=>hero.unlocked&&!assignedElsewhere.has(hero.name));
+      const factionCounts={};
+      Object.values(squad.slots).filter(Boolean).forEach(name=>{
+        const hero=state.heroes.find(item=>item.name===name);
+        if(hero) factionCounts[hero.faction]=(factionCounts[hero.faction]||0)+1;
+      });
+      const dominantFaction=Object.entries(factionCounts).sort((a,b)=>b[1]-a[1])[0];
+      const selectedHeroes=selectedSquadHeroes(squad);
+      const hasKnownBonus=selectedHeroes.length===5&&dominantFaction?.[1]===4;
+      const bonus=hasKnownBonus?`Bonus 4+1: ${factionIcon(dominantFaction[0])} ${dominantFaction[0]} · +15% vida, ataque y defensa`:dominantFaction?.[1]===5?'5 de la misma facción · bonus por verificar':'Aún no hay una formación 4+1 para activar el +15% confirmado.';
+      const positions=Object.entries(slotNames).map(([key,label])=>{
+        const selected=squad.slots[key]||'';
+        const hero=state.heroes.find(item=>item.name===selected);
+        const choices=options.filter(item=>item.name===selected||!Object.values(squad.slots).includes(item.name));
+        return `<div class="hero-slot flex flex-col justify-between p-2">
+          <span class="text-[.68rem] font-semibold uppercase tracking-wide text-amber-300">${label}</span>
+          <select class="field field-sm mt-2" data-squad-index="${selectedSquadIndex}" data-squad-slot="${key}" ${readOnly?'disabled':''}>
+            <option value="">Elegir héroe</option>${choices.map(item=>`<option value="${escapeHtml(item.name)}" ${selected===item.name?'selected':''}>${escapeHtml(item.name)} · ${escapeHtml(item.role)}</option>`).join('')}
+          </select>
+          ${hero?`<span class="mt-1 truncate text-xs text-slate-400">${factionIcon(hero.faction)} ${hero.tier} · Poder ${numeric(hero.power)?formatNumber(hero.power):'sin registrar'}</span>`:''}
+        </div>`;
+      }).join('');
+      const squadPower=selectedHeroes.reduce((sum,hero)=>sum+numeric(hero.power),0);
+      const missingPower=selectedHeroes.filter(hero=>!numeric(hero.power)).length;
+      const balanced=selectedHeroes.length===5&&selectedHeroes.filter(isTank).length>=2&&selectedHeroes.filter(isSupport).length>=1&&selectedHeroes.filter(isCarry).length>=2;
+      document.getElementById('activeSquad').innerHTML=`<div class="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h3 class="font-bold text-slate-100">${escapeHtml(squad.name)} · ${selectedHeroes.length}/5</h3><p class="subtle mt-1">${selectedHeroes.length?`Poder registrado ${formatNumber(squadPower)}${missingPower?` · faltan ${missingPower} héroes`:''}`:'Añade héroes desde el inventario o elige una plaza.'}</p></div><span class="tag ${hasKnownBonus?'tag-green':'tag-amber'}">${escapeHtml(bonus)}</span></div>
+        <div class="grid gap-2 sm:grid-cols-2">${positions}</div>
+        <p class="mt-3 text-xs ${balanced?'text-emerald-300':'text-slate-500'}">Formación recomendada: 2 tanques delante · soporte al centro · 2 DPS/carry detrás. Se permiten otras combinaciones y se señalarán en prioridades.</p>`;
+    }
+    function addHeroToSelectedSquad(index) {
+      const hero=state.heroes[index];
+      const squad=state.squads[selectedSquadIndex];
+      if(squadContaining(hero.name)>=0) return;
+      const slotOrder=isTank(hero)?['frontLeft','frontRight','rearCenter','rearLeft','rearRight']:isSupport(hero)?['rearCenter','rearLeft','rearRight','frontLeft','frontRight']:['rearLeft','rearRight','rearCenter','frontLeft','frontRight'];
+      const slot=slotOrder.find(key=>!squad.slots[key]);
+      if(!slot) { showToast(`${squad.name} ya tiene 5 héroes.`,true);return; }
+      hero.unlocked=true;
+      squad.slots[slot]=hero.name;
+      squad.priorityOrder=[];
+      persist();renderAll();showToast(`${hero.name} añadido a ${squad.name}.`);
+    }
+    function selectedSquadHeroes(squad) {
+      return Object.values(squad.slots).filter(Boolean).map(name=>state.heroes.find(hero=>hero.name===name)).filter(Boolean);
+    }
+    function renderFormationSuggestions() {
+      const available=state.heroes.filter(hero=>hero.unlocked&&!state.squads.some((squad,index)=>index!==selectedSquadIndex&&Object.values(squad.slots).includes(hero.name)));
+      const byPower=(a,b)=>numeric(b.power)-numeric(a.power);
+      const balanced=[];
+      const addUnique=hero=>{if(hero&&!balanced.includes(hero)&&balanced.length<5)balanced.push(hero);};
+      available.filter(isTank).sort(byPower).slice(0,2).forEach(addUnique);
+      addUnique(available.filter(isSupport).sort(byPower)[0]);
+      available.filter(isCarry).sort(byPower).slice(0,2).forEach(addUnique);
+      available.slice().sort(byPower).forEach(addUnique);
+      const candidates=[];
+      if(balanced.length) candidates.push({title:'Equilibrio de roles',heroes:balanced.slice(0,5),slots:assignSuggestionSlots(balanced.slice(0,5))});
+      const factionOptions=[];
+      ['Guerrero','Montaraz','Brujo'].forEach(faction=>{
+        const same=available.filter(hero=>hero.faction===faction).sort(byPower).slice(0,4);
+        if(same.length<4) return;
+        const fifth=available.filter(hero=>hero.faction!==faction).sort(byPower)[0];
+        const heroes=[...same,...(fifth?[fifth]:[])];
+        factionOptions.push({faction,heroes,slots:assignSuggestionSlots(heroes)});
+      });
+      factionOptions.sort((a,b)=>b.heroes.reduce((sum,hero)=>sum+numeric(hero.power),0)-a.heroes.reduce((sum,hero)=>sum+numeric(hero.power),0));
+      if(factionOptions[0]) candidates.push({title:`Bonus de facción · ${factionOptions[0].faction}`,...factionOptions[0]});
+      const card=candidate=>`<article class="rounded-lg border border-tactical-700 bg-slate-950/40 p-3">
+        <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-bold text-slate-100">${escapeHtml(candidate.title)}</h3><span class="tag">${candidate.heroes.length}/5</span></div>
+        <p class="mt-2 text-xs leading-5 text-slate-300">${candidate.heroes.map(hero=>`${factionIcon(hero.faction)} ${escapeHtml(hero.name)} · ${escapeHtml(hero.role)}`).join('<br>')}</p>
+        <p class="mt-2 text-xs text-amber-200">Poder registrado: ${formatNumber(candidate.heroes.reduce((sum,hero)=>sum+numeric(hero.power),0))} · roles ${candidate.heroes.filter(isTank).length} tanques / ${candidate.heroes.filter(isSupport).length} soporte / ${candidate.heroes.filter(isCarry).length} DPS${candidate.heroes.length===5&&candidate.heroes.filter(hero=>hero.faction===candidate.faction).length===4?' · +15% facción':''}</p>
+        <button class="btn mt-3 w-full apply-formation" data-names="${escapeHtml(candidate.heroes.map(hero=>hero.name).join('|'))}" type="button" ${readOnly?'disabled':''}>Usar esta formación</button>
+      </article>`;
+      document.getElementById('formationSuggestions').innerHTML=`<div class="mb-3"><h2 class="section-title">Comparar formaciones</h2><p class="subtle mt-1">Compara el poder registrado, el equilibrio de roles y el bonus conocido de 4 héroes de la misma facción.</p></div>${candidates.length?`<div class="space-y-3">${candidates.map(card).join('')}</div>`:'<p class="text-sm text-slate-500">Marca héroes como desbloqueados y registra su poder para generar propuestas.</p>'}`;
+    }
+    function assignSuggestionSlots(heroes) {
+      const slots={frontLeft:'',frontRight:'',rearLeft:'',rearCenter:'',rearRight:''};
+      const remaining=heroes.slice();
+      const take=(predicate,key)=>{const index=remaining.findIndex(predicate);if(index>=0)slots[key]=remaining.splice(index,1)[0].name;};
+      take(isTank,'frontLeft');take(isTank,'frontRight');take(isSupport,'rearCenter');
+      take(isCarry,'rearLeft');take(isCarry,'rearRight');
+      Object.keys(slots).forEach(key=>{if(!slots[key]&&remaining.length)slots[key]=remaining.shift().name;});
+      return slots;
+    }
+    function applyFormation(names) {
+      const heroes=names.split('|').map(name=>state.heroes.find(hero=>hero.name===name)).filter(Boolean);
+      state.squads[selectedSquadIndex].slots=assignSuggestionSlots(heroes);
+      state.squads[selectedSquadIndex].priorityOrder=[];
+      persist();renderAll();showToast(`Formación aplicada a ${state.squads[selectedSquadIndex].name}.`);
+    }
+    function getHeroGearSlots(hero) {
+      if(hero.gearFocus==='tank') return ['armor','boots'];
+      if(hero.gearFocus==='dps') return ['sword','gloves'];
+      return hero.gearPriority.split(',').map(value=>value.trim().toLowerCase()).map(value=>({arma:'sword',espada:'sword',guantes:'gloves',armadura:'armor',botas:'boots'}[value]||value)).filter(value=>['sword','gloves','armor','boots'].includes(value));
+    }
+    function getUpgradeSuggestions() {
+      const squad=state.squads[selectedSquadIndex];
+      const entries=Object.entries(squad.slots).map(([position,name])=>({position,hero:state.heroes.find(item=>item.name===name)})).filter(item=>item.hero);
+      const powerValues=entries.map(item=>numeric(item.hero.power)).filter(Boolean).sort((a,b)=>a-b);
+      const average=powerValues.length?powerValues.reduce((sum,value)=>sum+value,0)/powerValues.length:0;
+      const suggestions=[];
+      const add=(key,title,reason,score)=>suggestions.push({key,title,reason,score});
+      entries.forEach(({position,hero})=>{
+        const expected=position.startsWith('front')?'Tanque':position==='rearCenter'?'Soporte':'DPS/carry';
+        const fits=expected==='Tanque'?isTank(hero):expected==='Soporte'?isSupport(hero):isCarry(hero);
+        if(!fits) add(`${hero.name}|position|${position}`,`Revisar posición de ${hero.name}`,`${squadSlotNames()[position]} suele reservarse para ${expected}.`,95);
+        if(!numeric(hero.power)) add(`${hero.name}|power`,`Registrar poder de ${hero.name}`,'El poder del héroe ayuda a equilibrar la formación y ordenar las mejoras.',90);
+        else if(average&&numeric(hero.power)<average*.85) add(`${hero.name}|balance`,`Equilibrar poder de ${hero.name}`,`Su poder (${formatNumber(hero.power)}) está claramente por debajo de la media del escuadrón (${formatNumber(Math.round(average))}).`,78+Math.round((average-numeric(hero.power))/average*20));
+        getHeroGearSlots(hero).forEach((slot,index)=>{
+          const item=hero.equipment[slot];
+          const missing=!item.tier||!numeric(item.level);
+          add(`${hero.name}|gear|${slot}`,`${missing?'Completar':'Mejorar'} ${gearLabel(slot).toLowerCase()} · ${hero.name}`,missing?'Registra tier y nivel para comparar el equipo.':`Tier ${item.tier}, nivel ${item.level}; pieza prioritaria según su rol.`,(hero.gearFocus==='manual'?64:72)-index*4+(average&&numeric(hero.power)<average?8:0));
+        });
+        const skillValues=Object.entries(hero.skills).filter(([,value])=>value!==''&&Number.isFinite(Number(value))&&Number(value)<30).sort((a,b)=>Number(a[1])-Number(b[1]));
+        if(skillValues.length) {
+          const [key,value]=skillValues[0];
+          const labels={auto:'ataque automático',active:'habilidad activa',passive:'habilidad pasiva',ultimate:'habilidad definitiva'};
+          add(`${hero.name}|skill|${key}`,`Subir ${labels[key]} · ${hero.name}`,`Nivel ${value}/30; es la habilidad registrada más baja de este héroe.`,64+(30-Number(value))*.35);
+        } else if(Object.values(hero.skills).every(value=>value==='')) add(`${hero.name}|skills`,`Registrar habilidades · ${hero.name}`,'Añade los niveles para detectar cuál conviene mejorar primero.',46);
+        if(!numeric(hero.stars)) add(`${hero.name}|stars`,`Registrar estrellas · ${hero.name}`,'Indica las estrellas actuales para calcular el siguiente objetivo.',43);
+        else if(numeric(hero.stars)<8) add(`${hero.name}|stars`,`Mejorar estrellas · ${hero.name}`,`${hero.stars}★ de 8★; siguiente objetivo ${numeric(hero.stars)+1}★.`,55+(8-numeric(hero.stars))*1.5);
+        if(hero.gearFocus==='manual'&&!getHeroGearSlots(hero).length) add(`${hero.name}|gear-focus`,`Definir equipo prioritario · ${hero.name}`,'Elige las piezas principales en la ficha; la guía no asume una regla para este héroe.',40);
+      });
+      const savedOrder=squad.priorityOrder||[];
+      return suggestions.sort((a,b)=>{
+        const ai=savedOrder.indexOf(a.key),bi=savedOrder.indexOf(b.key);
+        if(ai>=0||bi>=0) return (ai<0?Number.MAX_SAFE_INTEGER:ai)-(bi<0?Number.MAX_SAFE_INTEGER:bi);
+        return b.score-a.score;
+      });
+    }
+    function renderUpgradePriorities() {
+      const suggestions=getUpgradeSuggestions();
+      document.getElementById('upgradePriorities').innerHTML=suggestions.length?suggestions.map((item,index)=>`<article class="priority-item flex items-start gap-2 p-2">
+        <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-amber-600 text-xs font-bold text-amber-300">${index+1}</span>
+        <div class="min-w-0 flex-1"><p class="text-xs font-semibold text-slate-100">${escapeHtml(item.title)}</p><p class="mt-1 text-[.68rem] leading-4 text-slate-400">${escapeHtml(item.reason)}</p></div>
+        <div class="flex shrink-0 flex-col gap-1"><button class="btn !px-2 !py-1 priority-move" data-direction="-1" data-key="${escapeHtml(item.key)}" type="button" aria-label="Subir prioridad" ${readOnly||index===0?'disabled':''}>↑</button><button class="btn !px-2 !py-1 priority-move" data-direction="1" data-key="${escapeHtml(item.key)}" type="button" aria-label="Bajar prioridad" ${readOnly||index===suggestions.length-1?'disabled':''}>↓</button></div>
+      </article>`).join(''):'<p class="text-sm text-slate-500">Añade héroes al escuadrón para generar prioridades.</p>';
     }
     function openHeroModal(index) {
       const hero=state.heroes[index];
       const modal=document.getElementById('modalRoot');
       modal.innerHTML=`<div class="overlay" id="heroOverlay"><div class="modal-card panel rounded-2xl p-5 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="heroModalTitle">
-        <div class="flex items-start justify-between gap-4"><div><p class="text-xs uppercase tracking-widest text-amber-400">Ficha de héroe</p><h2 id="heroModalTitle" class="mt-1 text-xl font-bold">${escapeHtml(hero.name)}</h2></div><button class="btn close-modal" type="button" aria-label="Cerrar">Cerrar</button></div>
+        <div class="flex items-start justify-between gap-4"><div><p class="text-xs uppercase tracking-widest text-amber-400">${factionIcon(hero.faction)} ${escapeHtml(hero.faction)} · ${roleIcon(hero.role)} ${escapeHtml(hero.role)}</p><h2 id="heroModalTitle" class="mt-1 text-xl font-bold">${escapeHtml(hero.name)}</h2></div><button class="btn close-modal" type="button" aria-label="Cerrar">Cerrar</button></div>
         <div class="mt-5 grid gap-3 sm:grid-cols-2">
-          ${modalField(index,'Rol','role',hero.role)}${modalField(index,'Nivel del personaje','level',hero.level,'number')}
-          ${modalField(index,'Estrellas','stars',hero.stars,'number')}<label class="text-xs font-semibold text-slate-400">Prioridad de mejora${select(`heroes.${index}.priority`,hero.priority,[1,2,3])}</label>
-          ${adminMode?`<label class="text-xs font-semibold text-slate-400">Tier del héroe${select(`heroes.${index}.tier`,hero.tier,['','UR','SSR','SR'])}</label>`:`<div class="text-xs font-semibold text-slate-400">Tier del héroe<p class="mt-2"><span class="tag">${escapeHtml(hero.tier||'Pendiente de Admin')}</span></p></div>`}
+          ${modalField(index,'Poder del héroe','power',hero.power,'number','min="0"')}
+          ${modalField(index,'Nivel del personaje','level',hero.level,'number','min="0"')}
+          ${modalField(index,'Estrellas (máx. 8)','stars',hero.stars,'number','min="0" max="8"')}
+          <label class="text-xs font-semibold text-slate-400">Prioridad personal${select(`heroes.${index}.priority`,hero.priority,[1,2,3])}</label>
+          ${adminMode?`<label class="text-xs font-semibold text-slate-400">Tier del héroe${select(`heroes.${index}.tier`,hero.tier,['','UR','SSR','SR'])}</label>`:`<div class="text-xs font-semibold text-slate-400">Tier del héroe<p class="mt-2"><span class="tag">${escapeHtml(hero.tier||'—')}</span></p></div>`}
+          <label class="text-xs font-semibold text-slate-400">Piezas prioritarias${select(`heroes.${index}.gearFocus`,hero.gearFocus,[{value:'tank',label:'Tanque · armadura y botas'},{value:'dps',label:'DPS/carry · arma y guantes'},{value:'manual',label:'Personalizar / soporte'}])}</label>
+          ${hero.gearFocus==='manual'?modalField(index,'Piezas (arma, guantes, armadura, botas)','gearPriority',hero.gearPriority):''}
+          ${adminMode?modalField(index,'URL segura del retrato (HTTPS)','imageUrl',hero.imageUrl):''}
           <div class="sm:col-span-2"><h3 class="mb-2 text-sm font-bold text-amber-300">Equipo por pieza</h3><div class="grid gap-3 sm:grid-cols-2">${['sword','gloves','armor','boots'].map((slot)=>`<div class="grid grid-cols-[1fr_6rem] gap-2 rounded-lg border border-tactical-700 p-3"><label class="text-xs text-slate-400">${gearLabel(slot)} · tier${select(`heroes.${index}.equipment.${slot}.tier`,hero.equipment[slot].tier,['','UR','SSR','SR'])}</label><label class="text-xs text-slate-400">Nivel<input class="field field-sm mt-1" type="number" min="0" data-path="heroes.${index}.equipment.${slot}.level" value="${escapeHtml(hero.equipment[slot].level)}"></label></div>`).join('')}</div></div>
-          <div class="sm:col-span-2"><h3 class="mb-2 text-sm font-bold text-amber-300">Nivel de habilidades</h3><div class="grid gap-3 sm:grid-cols-2">${[['auto','Ataque automático'],['active','Activa'],['passive','Pasiva'],['ultimate','Definitiva']].map(([key,label])=>`<label class="text-xs text-slate-400">${label}<input class="field field-sm mt-1" data-path="heroes.${index}.skills.${key}" value="${escapeHtml(hero.skills[key])}" placeholder="Nivel"></label>`).join('')}</div></div>
+          <div class="sm:col-span-2"><h3 class="mb-2 text-sm font-bold text-amber-300">Nivel de habilidades · máximo 30</h3><div class="grid gap-3 sm:grid-cols-2">${[['auto','Ataque automático'],['active','Activa'],['passive','Pasiva'],['ultimate','Definitiva']].map(([key,label])=>`<label class="text-xs text-slate-400">${label}<input class="field field-sm mt-1" type="number" min="0" max="30" data-path="heroes.${index}.skills.${key}" value="${escapeHtml(hero.skills[key])}" placeholder="Nivel"></label>`).join('')}</div></div>
           <label class="text-xs font-semibold text-slate-400 sm:col-span-2">Notas<textarea class="field mt-1" rows="3" data-path="heroes.${index}.notes">${escapeHtml(hero.notes)}</textarea></label>
           <label class="flex items-center gap-2 text-sm text-slate-300 sm:col-span-2"><input type="checkbox" class="h-4 w-4 accent-amber-500" data-path="heroes.${index}.unlocked" ${hero.unlocked?'checked':''}> Desbloqueado</label>
         </div></div></div>`;
@@ -605,8 +843,8 @@
       modal.querySelector('.close-modal').addEventListener('click',()=>modal.innerHTML='');
       modal.querySelector('#heroOverlay').addEventListener('click',event=>{if(event.target.id==='heroOverlay')modal.innerHTML='';});
     }
-    function modalField(index,label,key,value,type='text') {
-      return `<label class="text-xs font-semibold text-slate-400">${label}<input class="field mt-1" data-path="heroes.${index}.${key}" type="${type}" value="${escapeHtml(value)}"></label>`;
+    function modalField(index,label,key,value,type='text',extra='') {
+      return `<label class="text-xs font-semibold text-slate-400">${label}<input class="field mt-1" data-path="heroes.${index}.${key}" type="${type}" value="${escapeHtml(value)}" ${extra}></label>`;
     }
     function gearLabel(slot) { return ({sword:'Espada',gloves:'Guantes',armor:'Armadura',boots:'Botas'})[slot]; }
     function renderSpeedups() {
@@ -742,7 +980,7 @@
     function renderAll() {
       document.getElementById('readBanner').classList.add('hidden');
       document.getElementById('readBanner').textContent=adminMode
-        ?'Admin (editor): configuración de edificios, tiers de héroes y catálogo/reservas de tiendas.'
+        ?'Admin (editor): configuración de edificios, retratos de héroes y catálogo/reservas de tiendas.'
         :'Alianza: puedes actualizar tu perfil, edificios, investigación, héroes, inventario, día activo y compras.';
       document.getElementById('modeBadge').textContent=adminMode?'Admin (editor)':'Alianza';
       document.getElementById('modeBadge').className=`tag ${adminMode?'tag-amber':'tag-green'}`;
@@ -764,6 +1002,16 @@
       }
       let value=element.type==='checkbox'?element.checked:element.value;
       if (element.type==='number') value=value===''?'':Number(value);
+      const unlockedMatch=element.dataset.path.match(/^heroes\.(\d+)\.unlocked$/);
+      if(unlockedMatch&&!value&&squadContaining(state.heroes[Number(unlockedMatch[1])].name)>=0) {
+        element.checked=true;
+        showToast('Retira primero al héroe de su escuadrón para marcarlo como no desbloqueado.',true);
+        return;
+      }
+      if(element.dataset.path.endsWith('.imageUrl')&&value&&!safeImageUrl(value)) {
+        showToast('El retrato debe usar una URL HTTPS válida.',true);
+        return;
+      }
       setPath(state,element.dataset.path,value);
       if(element.dataset.path==='account.sanctuary') state.account.sanctuary=numeric(value);
       persist();
@@ -784,6 +1032,8 @@
         return;
       }
       renderAll();
+      const gearFocusMatch=element.dataset.path.match(/^heroes\.(\d+)\.gearFocus$/);
+      if(gearFocusMatch) openHeroModal(Number(gearFocusMatch[1]));
     }
     function downloadJson() {
       const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
@@ -911,9 +1161,40 @@
     document.addEventListener('change',handleDataChange);
     document.addEventListener('input',handleGuidePostChange);
     document.addEventListener('change',handleGuidePostChange);
+    document.addEventListener('change',event=>{
+      const slotControl=event.target.closest('[data-squad-slot]');
+      if(!slotControl||readOnly)return;
+      const squadIndex=Number(slotControl.dataset.squadIndex);
+      const squad=state.squads[squadIndex];
+      const slot=slotControl.dataset.squadSlot;
+      const heroName=slotControl.value;
+      if(heroName&&Object.entries(squad.slots).some(([position,name])=>position!==slot&&name===heroName)) {
+        showToast('Un héroe solo puede ocupar una plaza por escuadrón.',true);
+        renderAll();
+        return;
+      }
+      squad.slots[slot]=heroName;
+      squad.priorityOrder=[];
+      if(heroName) state.heroes.find(hero=>hero.name===heroName).unlocked=true;
+      persist();renderAll();
+    });
     document.addEventListener('click',event=>{
       const dayButton=event.target.closest('[data-active-day]');
       if(dayButton&&!readOnly){activateManualDay(dayButton.dataset.activeDay);return;}
+      const addHero=event.target.closest('.add-hero-to-squad');
+      if(addHero&&!readOnly){addHeroToSelectedSquad(Number(addHero.dataset.index));return;}
+      const squadTab=event.target.closest('.select-squad');
+      if(squadTab){selectedSquadIndex=Number(squadTab.dataset.index);document.getElementById('selectedSquad').value=String(selectedSquadIndex);renderHeroes();return;}
+      const apply=event.target.closest('.apply-formation');
+      if(apply&&!readOnly){applyFormation(apply.dataset.names);return;}
+      const priorityMove=event.target.closest('.priority-move');
+      if(priorityMove&&!readOnly){
+        const order=getUpgradeSuggestions().map(item=>item.key);
+        const index=order.indexOf(priorityMove.dataset.key);
+        const next=index+Number(priorityMove.dataset.direction);
+        if(index>=0&&next>=0&&next<order.length){[order[index],order[next]]=[order[next],order[index]];state.squads[selectedSquadIndex].priorityOrder=order;persist();renderUpgradePriorities();}
+        return;
+      }
       const detail=event.target.closest('.hero-detail');
       if(detail){const index=Number(detail.dataset.index);document.getElementById('modalRoot').innerHTML='';openHeroModal(index);document.getElementById('heroOverlay').dataset.heroIndex=String(index);return;}
       const remove=event.target.closest('.remove-building');
@@ -955,7 +1236,13 @@
     });
     document.getElementById('useSpainDay').addEventListener('click',()=>{if(!readOnly)switchToSpainDay();});
     document.getElementById('useSpainDayAlliance').addEventListener('click',()=>{if(!readOnly)switchToSpainDay();});
-    document.getElementById('heroFilter').addEventListener('change',renderHeroes);
+    document.getElementById('heroSearch').addEventListener('input',renderHeroes);
+    document.getElementById('heroFactionFilter').addEventListener('change',renderHeroes);
+    document.getElementById('heroRoleFilter').addEventListener('change',renderHeroes);
+    document.getElementById('selectedSquad').addEventListener('change',event=>{
+      selectedSquadIndex=Number(event.target.value);
+      renderHeroes();
+    });
     document.getElementById('copyGuide').addEventListener('click',async()=>{
       try {
         const markdown=renderGuideMarkdown();

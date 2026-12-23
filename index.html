@@ -57,6 +57,9 @@
     .tab-panel[hidden] { display:none; }
     .hero-card { border:1px solid #263752; border-radius:.7rem; background:#0a1221; }
     .hero-slot { min-height:5.25rem; border:1px solid #34445e; border-radius:.7rem; background:#0a1221; }
+    .formation-slots { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.5rem; }
+    .formation-front { grid-column:span 3; }
+    .formation-back { grid-column:span 2; }
     .priority-item { border:1px solid #263752; border-radius:.7rem; background:#0a1221; }
     #toast { position:fixed; right:1rem; bottom:1rem; z-index:80; max-width:min(28rem,calc(100vw - 2rem)); }
     .overlay { position:fixed; inset:0; display:grid; place-items:center; z-index:70; padding:1rem; background:#020617cc; backdrop-filter:blur(5px); }
@@ -184,7 +187,7 @@
       <section id="tab-heroes" class="tab-panel space-y-5" hidden>
         <div class="grid gap-4 2xl:grid-cols-[minmax(250px,.85fr)_minmax(480px,1.7fr)_minmax(280px,.95fr)]">
           <section class="panel rounded-xl p-4">
-            <div class="flex items-start justify-between gap-2"><div><h2 class="section-title">Inventario de héroes</h2><p class="subtle mt-1">Selecciona un héroe para editarlo o añadirlo al escuadrón activo.</p></div><span class="tag tag-amber">29</span></div>
+            <div class="flex items-start justify-between gap-2"><div><h2 class="section-title">Inventario de héroes</h2><p class="subtle mt-1">Desbloquea manualmente cada héroe y luego añádelo a un escuadrón.</p></div><span id="heroInventoryCount" class="tag tag-amber"></span></div>
             <div class="mt-4 space-y-2">
               <input id="heroSearch" class="field field-sm" type="search" placeholder="Buscar héroe…" aria-label="Buscar héroe">
               <div class="grid grid-cols-2 gap-2">
@@ -196,7 +199,7 @@
             <div id="heroInventory" class="mt-4 grid grid-cols-2 gap-2"></div>
           </section>
           <section class="panel rounded-xl p-4">
-            <div class="mb-4"><h2 class="section-title">Formaciones</h2><p class="subtle mt-1">Cuatro escuadrones · 2 posiciones delanteras y 3 traseras.</p></div>
+            <div class="mb-4"><h2 class="section-title">Formación actual</h2><p class="subtle mt-1">Elige uno de los cuatro escuadrones · 2 plazas delante y 3 detrás.</p></div>
             <div id="squadTabs" class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
             <div id="activeSquad"></div>
           </section>
@@ -646,6 +649,7 @@
         (!faction||hero.faction===faction)&&
         (!role||(role==='Tanque'?hero.role.includes('Tanque'):hero.role===role))
       );
+      document.getElementById('heroInventoryCount').textContent=`${state.heroes.filter(hero=>hero.unlocked).length}/${state.heroes.length} desbloqueados`;
       document.getElementById('heroInventory').innerHTML=rows.map(({hero,index})=>{
         const squadIndex=squadContaining(hero.name);
         const portrait=safeImageUrl(hero.imageUrl);
@@ -654,9 +658,10 @@
             ${portrait?`<img class="mb-2 aspect-[4/3] w-full rounded-md object-cover" src="${escapeHtml(portrait)}" alt="" loading="lazy">`:`<div class="mb-2 grid aspect-[4/3] place-items-center rounded-md bg-slate-900 text-3xl">${factionIcon(hero.faction)}</div>`}
             <span class="block truncate text-sm font-bold text-slate-100">${escapeHtml(hero.name)}</span>
             <span class="mt-1 flex flex-wrap gap-1"><span class="tag">${factionIcon(hero.faction)} ${escapeHtml(hero.faction)}</span><span class="tag">${roleIcon(hero.role)} ${escapeHtml(hero.role)}</span></span>
-            <span class="mt-1 block text-[.7rem] text-slate-400">${escapeHtml(hero.tier||'—')} · ${numeric(hero.stars)?`${escapeHtml(hero.stars)}★`:'Sin estrellas'} · Poder ${numeric(hero.power)?formatNumber(hero.power):'—'}</span>
+            <span class="mt-1 block text-[.7rem] text-slate-400">${hero.unlocked?`${escapeHtml(hero.tier||'—')} · ${numeric(hero.stars)?`${escapeHtml(hero.stars)}★`:'Sin estrellas'} · Poder ${numeric(hero.power)?formatNumber(hero.power):'—'}`:'🔒 Bloqueado'}</span>
           </button>
-          ${squadIndex>=0?`<p class="mt-2 truncate text-center text-[.68rem] text-emerald-300">${escapeHtml(state.squads[squadIndex].name)}</p>`:`<button class="btn mt-2 w-full !px-1 !py-1.5 text-xs add-hero-to-squad" data-index="${index}" type="button" ${readOnly?'disabled':''}>＋ Añadir</button>`}
+          ${adminMode?`<button class="btn mt-2 w-full !px-1 !py-1.5 text-xs edit-hero-image" data-index="${index}" type="button">Editar imagen</button>`:''}
+          ${squadIndex>=0?`<p class="mt-2 truncate text-center text-[.68rem] text-emerald-300">${escapeHtml(state.squads[squadIndex].name)}</p>`:hero.unlocked?`<button class="btn mt-2 w-full !px-1 !py-1.5 text-xs add-hero-to-squad" data-index="${index}" type="button" ${readOnly?'disabled':''}>＋ Añadir al escuadrón</button>`:`<button class="btn btn-amber mt-2 w-full !px-1 !py-1.5 text-xs unlock-hero" data-index="${index}" type="button" ${readOnly?'disabled':''}>Desbloquear héroe</button>`}
         </article>`;
       }).join('')||'<p class="col-span-2 py-8 text-center text-sm text-slate-500">No hay héroes que coincidan con los filtros.</p>';
       renderSquads();
@@ -700,7 +705,8 @@
         const selected=squad.slots[key]||'';
         const hero=state.heroes.find(item=>item.name===selected);
         const choices=options.filter(item=>item.name===selected||!Object.values(squad.slots).includes(item.name));
-        return `<div class="hero-slot flex flex-col justify-between p-2">
+        const rowPosition=key.startsWith('front')?'formation-front':'formation-back';
+        return `<div class="hero-slot ${rowPosition} flex flex-col justify-between p-2">
           <span class="text-[.68rem] font-semibold uppercase tracking-wide text-amber-300">${label}</span>
           <select class="field field-sm mt-2" data-squad-index="${selectedSquadIndex}" data-squad-slot="${key}" ${readOnly?'disabled':''}>
             <option value="">Elegir héroe</option>${choices.map(item=>`<option value="${escapeHtml(item.name)}" ${selected===item.name?'selected':''}>${escapeHtml(item.name)} · ${escapeHtml(item.role)}</option>`).join('')}
@@ -712,17 +718,17 @@
       const missingPower=selectedHeroes.filter(hero=>!numeric(hero.power)).length;
       const balanced=selectedHeroes.length===5&&formationRoleFit(squad.slots)===5;
       document.getElementById('activeSquad').innerHTML=`<div class="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h3 class="font-bold text-slate-100">${escapeHtml(squad.name)} · ${selectedHeroes.length}/5</h3><p class="subtle mt-1">${selectedHeroes.length?`Poder registrado ${formatNumber(squadPower)}${missingPower?` · faltan ${missingPower} héroes`:''}`:'Añade héroes desde el inventario o elige una plaza.'}</p></div><span class="tag ${hasKnownBonus?'tag-green':'tag-amber'}">${escapeHtml(bonus)}</span></div>
-        <div class="grid gap-2 sm:grid-cols-2">${positions}</div>
+        <div class="formation-slots">${positions}</div>
         <p class="mt-3 text-xs ${balanced?'text-emerald-300':'text-slate-500'}">Formación recomendada: 2 tanques delante · soporte al centro · 2 DPS/carry detrás. Se permiten otras combinaciones y se señalarán en prioridades.</p>`;
     }
     function addHeroToSelectedSquad(index) {
       const hero=state.heroes[index];
       const squad=state.squads[selectedSquadIndex];
+      if(!hero.unlocked) { showToast('Desbloquea primero al héroe desde el inventario.',true);return; }
       if(squadContaining(hero.name)>=0) return;
       const slotOrder=isTank(hero)?['frontLeft','frontRight','rearCenter','rearLeft','rearRight']:isSupport(hero)?['rearCenter','rearLeft','rearRight','frontLeft','frontRight']:['rearLeft','rearRight','rearCenter','frontLeft','frontRight'];
       const slot=slotOrder.find(key=>!squad.slots[key]);
       if(!slot) { showToast(`${squad.name} ya tiene 5 héroes.`,true);return; }
-      hero.unlocked=true;
       squad.slots[slot]=hero.name;
       squad.priorityOrder=[];
       persist();renderAll();showToast(`${hero.name} añadido a ${squad.name}.`);
@@ -764,9 +770,9 @@
         <div class="flex items-start justify-between gap-2"><h3 class="text-sm font-bold text-slate-100">${escapeHtml(candidate.title)}</h3><span class="tag">${candidate.heroes.length}/5</span></div>
         <p class="mt-2 text-xs leading-5 text-slate-300">${candidate.heroes.map(hero=>`${factionIcon(hero.faction)} ${escapeHtml(hero.name)} · ${escapeHtml(hero.role)}`).join('<br>')}</p>
         <p class="mt-2 text-xs text-amber-200">Ajuste rol/posición: ${formationRoleFit(candidate.slots)}/5 · poder registrado: ${formatNumber(candidate.heroes.reduce((sum,hero)=>sum+numeric(hero.power),0))} · ${candidate.heroes.filter(isTank).length} tanques / ${candidate.heroes.filter(isSupport).length} soporte / ${candidate.heroes.filter(isCarry).length} DPS${candidate.heroes.length===5&&candidate.heroes.filter(hero=>hero.faction===candidate.faction).length===4?' · +15% facción':''}</p>
-        <button class="btn mt-3 w-full apply-formation" data-names="${escapeHtml(candidate.heroes.map(hero=>hero.name).join('|'))}" type="button" ${readOnly?'disabled':''}>Usar esta formación</button>
+        <button class="btn mt-3 w-full apply-formation" data-names="${escapeHtml(candidate.heroes.map(hero=>hero.name).join('|'))}" type="button" ${readOnly||candidate.heroes.length<5?'disabled':''}>${candidate.heroes.length<5?'Desbloquea 5 héroes para usarla':'Usar esta formación'}</button>
       </article>`;
-      document.getElementById('formationSuggestions').innerHTML=`<div class="mb-3"><h2 class="section-title">Comparar formaciones</h2><p class="subtle mt-1">Compara el poder registrado, el equilibrio de roles y el bonus conocido de 4 héroes de la misma facción.</p></div>${candidates.length?`<div class="space-y-3">${candidates.map(card).join('')}</div>`:'<p class="text-sm text-slate-500">Marca héroes como desbloqueados y registra su poder para generar propuestas.</p>'}`;
+      document.getElementById('formationSuggestions').innerHTML=`<div class="mb-3"><h2 class="section-title">Formación recomendada</h2><p class="subtle mt-1">Propuestas de equipo por equilibrio de roles y bonus de facción; compara el poder registrado antes de aplicarlas.</p></div>${candidates.length?`<div class="space-y-3">${candidates.map(card).join('')}</div>`:'<p class="text-sm text-slate-500">Desbloquea héroes y registra su poder para ver propuestas.</p>'}`;
     }
     function heroMetric(hero,key) {
       const value=hero?.[key];
@@ -1013,6 +1019,37 @@
       modal.querySelectorAll('[data-path]').forEach(el=>el.disabled=readOnly);
       modal.querySelector('.close-modal').addEventListener('click',()=>modal.innerHTML='');
       modal.querySelector('#heroOverlay').addEventListener('click',event=>{if(event.target.id==='heroOverlay')modal.innerHTML='';});
+    }
+    function openHeroImageDialog(index) {
+      if(!adminMode) return;
+      const hero=state.heroes[index];
+      const modal=document.getElementById('modalRoot');
+      modal.innerHTML=`<div class="overlay" id="heroImageOverlay"><form id="heroImageForm" class="modal-card panel rounded-2xl p-5 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="heroImageTitle">
+        <div class="flex items-start justify-between gap-4"><div><p class="text-xs uppercase tracking-widest text-amber-400">Admin · Retrato del héroe</p><h2 id="heroImageTitle" class="mt-1 text-xl font-bold">${escapeHtml(hero.name)}</h2></div><button class="btn close-image-editor" type="button">Cerrar</button></div>
+        <p class="subtle mt-3">Pega una URL HTTPS de una imagen que tengas permiso para usar. Déjala vacía para mostrar el icono de facción.</p>
+        ${safeImageUrl(hero.imageUrl)?`<img class="mt-4 max-h-64 w-full rounded-lg object-contain" src="${escapeHtml(safeImageUrl(hero.imageUrl))}" alt="Retrato actual de ${escapeHtml(hero.name)}">`:''}
+        <label class="mt-4 block text-xs font-semibold text-slate-400">URL del retrato<input id="heroImageUrl" class="field mt-1" type="url" inputmode="url" value="${escapeHtml(hero.imageUrl)}" placeholder="https://…" autocomplete="off"></label>
+        <p id="heroImageError" class="mt-3 hidden text-sm text-red-300" role="alert"></p>
+        <div class="mt-5 flex justify-end gap-2"><button class="btn close-image-editor" type="button">Cancelar</button><button class="btn btn-amber" type="submit">Guardar imagen</button></div>
+      </form></div>`;
+      modal.querySelectorAll('.close-image-editor').forEach(button=>button.addEventListener('click',()=>modal.innerHTML=''));
+      modal.querySelector('#heroImageOverlay').addEventListener('click',event=>{if(event.target.id==='heroImageOverlay')modal.innerHTML='';});
+      modal.querySelector('#heroImageForm').addEventListener('submit',event=>{
+        event.preventDefault();
+        const value=modal.querySelector('#heroImageUrl').value.trim();
+        const error=modal.querySelector('#heroImageError');
+        if(value&&!safeImageUrl(value)) {
+          error.textContent='Introduce una URL HTTPS válida.';
+          error.classList.remove('hidden');
+          return;
+        }
+        state.heroes[index].imageUrl=value;
+        persist();
+        modal.innerHTML='';
+        renderAll();
+        showToast(value?'Imagen del héroe actualizada.':'Imagen quitada; se mostrará el icono de facción.');
+      });
+      modal.querySelector('#heroImageUrl').focus();
     }
     function modalField(index,label,key,value,type='text',extra='') {
       return `<label class="text-xs font-semibold text-slate-400">${label}<input class="field mt-1" data-path="heroes.${index}.${key}" type="${type}" value="${escapeHtml(value)}" ${extra}></label>`;
@@ -1344,16 +1381,30 @@
         renderAll();
         return;
       }
+      if(heroName&&!state.heroes.find(hero=>hero.name===heroName)?.unlocked) {
+        showToast('Solo se pueden añadir héroes desbloqueados desde el inventario.',true);
+        renderAll();
+        return;
+      }
       squad.slots[slot]=heroName;
       squad.priorityOrder=[];
-      if(heroName) state.heroes.find(hero=>hero.name===heroName).unlocked=true;
       persist();renderAll();
     });
     document.addEventListener('click',event=>{
       const dayButton=event.target.closest('[data-active-day]');
       if(dayButton&&!readOnly){activateManualDay(dayButton.dataset.activeDay);return;}
+      const unlock=event.target.closest('.unlock-hero');
+      if(unlock&&!readOnly){
+        const hero=state.heroes[Number(unlock.dataset.index)];
+        hero.unlocked=true;
+        persist();renderAll();
+        showToast(`${hero.name} desbloqueado en tu inventario.`);
+        return;
+      }
       const addHero=event.target.closest('.add-hero-to-squad');
       if(addHero&&!readOnly){addHeroToSelectedSquad(Number(addHero.dataset.index));return;}
+      const editImage=event.target.closest('.edit-hero-image');
+      if(editImage&&adminMode){openHeroImageDialog(Number(editImage.dataset.index));return;}
       const squadTab=event.target.closest('.select-squad');
       if(squadTab){selectedSquadIndex=Number(squadTab.dataset.index);document.getElementById('selectedSquad').value=String(selectedSquadIndex);renderHeroes();return;}
       const apply=event.target.closest('.apply-formation');

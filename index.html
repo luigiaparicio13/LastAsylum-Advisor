@@ -202,6 +202,7 @@
           </section>
           <aside class="space-y-4">
             <section id="formationSuggestions" class="panel rounded-xl p-4"></section>
+            <section id="squadRecommendations" class="panel rounded-xl p-4"></section>
             <section class="panel rounded-xl p-4">
               <div class="mb-3"><h2 class="section-title">Prioridades de mejora</h2><p class="subtle mt-1">Sugerencias según poder, posición, equilibrio y rol. Reordénalas a tu gusto.</p></div>
               <div id="upgradePriorities" class="space-y-2"></div>
@@ -660,6 +661,7 @@
       }).join('')||'<p class="col-span-2 py-8 text-center text-sm text-slate-500">No hay héroes que coincidan con los filtros.</p>';
       renderSquads();
       renderFormationSuggestions();
+      renderSquadRecommendations();
       renderUpgradePriorities();
     }
     function factionIcon(faction) { return ({Guerrero:'🛡️',Montaraz:'🏹',Brujo:'🔮'})[faction]||'✦'; }
@@ -765,6 +767,166 @@
         <button class="btn mt-3 w-full apply-formation" data-names="${escapeHtml(candidate.heroes.map(hero=>hero.name).join('|'))}" type="button" ${readOnly?'disabled':''}>Usar esta formación</button>
       </article>`;
       document.getElementById('formationSuggestions').innerHTML=`<div class="mb-3"><h2 class="section-title">Comparar formaciones</h2><p class="subtle mt-1">Compara el poder registrado, el equilibrio de roles y el bonus conocido de 4 héroes de la misma facción.</p></div>${candidates.length?`<div class="space-y-3">${candidates.map(card).join('')}</div>`:'<p class="text-sm text-slate-500">Marca héroes como desbloqueados y registra su poder para generar propuestas.</p>'}`;
+    }
+    function heroMetric(hero,key) {
+      const value=hero?.[key];
+      return value!==''&&value!==null&&value!==undefined&&Number.isFinite(Number(value))?Number(value):null;
+    }
+    function squadPrimaryWeakest() {
+      const primary=state.squads[0];
+      const members=Object.entries(primary.slots).map(([position,name])=>({position,hero:state.heroes.find(item=>item.name===name)})).filter(item=>item.hero);
+      if(!members.length) return null;
+      return members.sort((a,b)=>{
+        const aStars=heroMetric(a.hero,'stars'),bStars=heroMetric(b.hero,'stars');
+        if(aStars!==null&&bStars!==null&&aStars!==bStars) return aStars-bStars;
+        const aPower=heroMetric(a.hero,'power'),bPower=heroMetric(b.hero,'power');
+        if(aPower!==null&&bPower!==null&&aPower!==bPower) return aPower-bPower;
+        if(aStars===null&&bStars!==null) return -1;
+        if(aStars!==null&&bStars===null) return 1;
+        if(aPower===null&&bPower!==null) return -1;
+        if(aPower!==null&&bPower===null) return 1;
+        return 0;
+      })[0];
+    }
+    function compareUpgradeCandidate(candidate,target) {
+      const candidateStars=heroMetric(candidate,'stars'),targetStars=heroMetric(target.hero,'stars');
+      const candidatePower=heroMetric(candidate,'power'),targetPower=heroMetric(target.hero,'power');
+      const starsMatch=candidateStars!==null&&targetStars!==null&&candidateStars>=targetStars;
+      const powerMatch=candidatePower!==null&&targetPower!==null&&candidatePower>=targetPower;
+      const qualifies=starsMatch||powerMatch;
+      const criteria=[];
+      if(starsMatch) criteria.push(`${candidateStars}★ iguala/supera ${targetStars}★`);
+      if(powerMatch) criteria.push(`poder ${formatNumber(candidatePower)} iguala/supera ${formatNumber(targetPower)}`);
+      const missing=[];
+      if(candidateStars===null||targetStars===null) missing.push('estrellas');
+      if(candidatePower===null||targetPower===null) missing.push('poder');
+      return {qualifies,starsMatch,powerMatch,criteria,missing,candidateStars,targetStars,candidatePower,targetPower};
+    }
+    function roleFitDescription(hero,position) {
+      const expected=position.startsWith('front')?'tanque':position==='rearCenter'?'soporte':'DPS/carry';
+      const fits=roleFitsPosition(hero,position);
+      return fits?`encaja en la plaza ${squadSlotNames()[position].toLowerCase()}`:`no encaja en el rol habitual de ${squadSlotNames()[position].toLowerCase()} (${expected})`;
+    }
+    function roleFitsPosition(hero,position) {
+      if(position.startsWith('front')) return isTank(hero);
+      if(position==='rearCenter') return isSupport(hero);
+      return isCarry(hero);
+    }
+    function factionSwapDescription(candidate,targetHero) {
+      const primary=state.squads[0];
+      const before=Object.values(primary.slots).map(name=>state.heroes.find(hero=>hero.name===name)).filter(Boolean);
+      const after=before.filter(hero=>hero.name!==targetHero.name).concat(candidate);
+      const factionCount=faction=>after.filter(hero=>hero.faction===faction).length;
+      const nextCount=factionCount(candidate.faction);
+      const beforeCount=before.filter(hero=>hero.faction===targetHero.faction).length;
+      const fullPrimary=before.length===5;
+      const breaksBonus=fullPrimary&&beforeCount===4&&factionCount(targetHero.faction)!==4;
+      if(fullPrimary&&nextCount===4&&beforeCount!==4) return {message:`activa el bonus 4+1 de ${candidate.faction} (+15% vida, ataque y defensa)`,breaksBonus};
+      if(breaksBonus) return {message:`rompe el bonus 4+1 actual de ${targetHero.faction}; solo conviene con una mejora clara de estrellas y poder`,breaksBonus};
+      if(nextCount===4) return {message:`mantiene el bonus 4+1 de ${candidate.faction}`,breaksBonus};
+      return {message:'no forma el 4+1 confirmado de una facción',breaksBonus};
+    }
+    function replacementProposal(candidate,target) {
+      const comparison=compareUpgradeCandidate(candidate,target);
+      const sourceIndex=squadContaining(candidate.name);
+      const source=sourceIndex>=0?state.squads[sourceIndex]:null;
+      const roleFits=roleFitsPosition(candidate,target.position);
+      const faction=factionSwapDescription(candidate,target.hero);
+      const clearUpgrade=faction.breaksBonus&&comparison.candidateStars!==null&&comparison.targetStars!==null&&comparison.candidatePower!==null&&comparison.targetPower!==null&&comparison.candidateStars>comparison.targetStars&&comparison.candidatePower>comparison.targetPower;
+      const ready=comparison.qualifies&&roleFits&&(!faction.breaksBonus||clearUpgrade);
+      const details=[
+        comparison.criteria.join('; ')||`aún no alcanza un umbral de estrellas o poder verificable`,
+        roleFitDescription(candidate,target.position),
+        faction.message,
+        `rareza ${candidate.tier||'sin registrar'} no se usa como motivo de sustitución`
+      ];
+      if(comparison.missing.length) details.push(`faltan datos de ${comparison.missing.join(' y ')}`);
+      if(comparison.qualifies&&!roleFits) details.push('no se sugiere moverlo a una plaza de otro rol');
+      if(faction.breaksBonus&&!clearUpgrade) details.push('conservar el bonus es preferible mientras no supere claramente ambas métricas');
+      return {candidate,target,comparison,sourceIndex,source,details,roleFits,breaksBonus:faction.breaksBonus,clearUpgrade,ready};
+    }
+    function renderSquadRecommendations() {
+      const host=document.getElementById('squadRecommendations');
+      const weakest=squadPrimaryWeakest();
+      const title=`<div class="mb-3"><h2 class="section-title">Cambios recomendados</h2><p class="subtle mt-1">No se mueve a nadie automáticamente ni se recomienda cambiar solo por rareza. Evalúa estrellas o poder registrado, posición y sinergia.</p></div>`;
+      if(!weakest) {
+        host.innerHTML=title+'<p class="text-sm text-slate-500">Completa primero el Escuadrón 1 para fijar el punto de comparación.</p>';
+        return;
+      }
+      if(selectedSquadIndex===0) {
+        const candidates=state.heroes.filter(hero=>hero.unlocked&&!Object.values(state.squads[0].slots).includes(hero.name))
+          .map(hero=>replacementProposal(hero,weakest))
+          .sort((a,b)=>Number(b.comparison.qualifies)-Number(a.comparison.qualifies)||
+            (b.comparison.candidateStars??-1)-(a.comparison.candidateStars??-1)||
+            (b.comparison.candidatePower??-1)-(a.comparison.candidatePower??-1));
+        host.innerHTML=title+`<div class="mb-3 rounded-lg border border-amber-800/50 bg-amber-950/20 p-3 text-xs leading-5 text-amber-100">Punto débil actual: <strong>${escapeHtml(weakest.hero.name)}</strong> · ${squadSlotNames()[weakest.position]} · ${heroMetric(weakest.hero,'stars')===null?'estrellas sin registrar':`${heroMetric(weakest.hero,'stars')}★`} · ${heroMetric(weakest.hero,'power')===null?'poder sin registrar':`poder ${formatNumber(heroMetric(weakest.hero,'power'))}`}. Un candidato solo se considera listo si iguala/supera al menos uno de esos datos.</div>
+          ${candidates.length?`<div class="space-y-2">${candidates.map(proposal=>{
+            const ready=proposal.ready;
+            return `<article class="priority-item p-3"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-bold text-slate-100">${escapeHtml(proposal.candidate.name)} → plaza de ${escapeHtml(weakest.hero.name)}</h3><span class="tag ${ready?'tag-green':'tag-amber'}">${ready?'Candidato':'Esperar / completar datos'}</span></div>
+              <p class="mt-2 text-xs leading-5 text-slate-300">${proposal.details.map(escapeHtml).join(' · ')}</p>
+              ${ready?`<button class="btn btn-amber mt-3 w-full apply-hero-replacement" data-candidate="${escapeHtml(proposal.candidate.name)}" data-target="${escapeHtml(weakest.hero.name)}" data-source="${proposal.sourceIndex}" type="button" ${readOnly?'disabled':''}>Probar cambio (sin aplicar automáticamente)</button>`:''}
+            </article>`;
+          }).join('')}</div>`:'<p class="text-sm text-slate-500">Desbloquea héroes y registra estrellas/poder para comparar candidatos.</p>'}
+          <p class="mt-3 text-xs leading-5 text-slate-500">Tras un cambio, valida la formación en Campaña/Exploración u otro combate sin riesgo de tropas antes de usarla en contenido arriesgado.</p>`;
+        return;
+      }
+      const squad=state.squads[selectedSquadIndex];
+      const proposals=Object.entries(squad.slots).map(([position,name])=>{
+        const hero=state.heroes.find(item=>item.name===name);
+        return hero?replacementProposal(hero,weakest):null;
+      }).filter(Boolean);
+      host.innerHTML=title+`<div class="mb-3 rounded-lg border border-tactical-700 bg-slate-950/40 p-3 text-xs leading-5 text-slate-300"><strong>${escapeHtml(squad.name)}</strong> está destinado a recolección y rallies/refuerzos; úsalo como cantera para reforzar el principal. El miembro de referencia es ${escapeHtml(weakest.hero.name)} (${heroMetric(weakest.hero,'stars')===null?'estrellas sin registrar':`${heroMetric(weakest.hero,'stars')}★`} · ${heroMetric(weakest.hero,'power')===null?'poder sin registrar':`poder ${formatNumber(heroMetric(weakest.hero,'power'))}`}).
+        <br>Promoción sugerida solo cuando iguale/supere estrellas o poder, y tras valorar rol/facción.</div>
+        ${proposals.length?`<div class="space-y-2">${proposals.map(proposal=>{
+          const ready=proposal.ready;
+          return `<article class="priority-item p-3"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-bold text-slate-100">${escapeHtml(proposal.candidate.name)} · ${escapeHtml(proposal.candidate.role)}</h3><span class="tag ${ready?'tag-green':'tag-amber'}">${ready?'Alcanza umbral':'Mantener / seguir mejorando'}</span></div>
+            <p class="mt-2 text-xs leading-5 text-slate-300">${proposal.details.map(escapeHtml).join(' · ')}</p>
+            ${ready?`<button class="btn btn-amber mt-3 w-full apply-hero-replacement" data-candidate="${escapeHtml(proposal.candidate.name)}" data-target="${escapeHtml(weakest.hero.name)}" data-source="${selectedSquadIndex}" type="button" ${readOnly?'disabled':''}>Proponer promoción al Escuadrón 1</button>`:''}
+          </article>`;
+        }).join('')}</div>`:'<p class="text-sm text-slate-500">Añade héroes al escuadrón secundario para comprobar si alguno alcanza el umbral del principal.</p>'}
+        <p class="mt-3 text-xs leading-5 text-slate-500">Después de promover, prueba el cambio en Campaña/Exploración o un combate sin riesgo de tropas. Nunca se cambia por rareza base solamente.</p>`;
+    }
+    function applyHeroReplacement(candidateName,targetName,sourceIndex) {
+      if(selectedSquadIndex!==0&&sourceIndex!==selectedSquadIndex) {
+        showToast('El escuadrón de origen cambió; vuelve a revisar la recomendación.',true);
+        return;
+      }
+      const candidate=state.heroes.find(hero=>hero.name===candidateName);
+      const primary=state.squads[0];
+      const targetPosition=Object.entries(primary.slots).find(([,name])=>name===targetName)?.[0];
+      const target=state.heroes.find(hero=>hero.name===targetName);
+      if(!candidate||!target||!targetPosition) {
+        showToast('No se pudo aplicar la propuesta porque cambió la formación.',true);
+        return;
+      }
+      const comparison=compareUpgradeCandidate(candidate,{hero:target,position:targetPosition});
+      if(!comparison.qualifies) {
+        showToast('El candidato ya no alcanza los umbrales registrados de estrellas o poder.',true);
+        renderAll();
+        return;
+      }
+      if(!roleFitsPosition(candidate,targetPosition)) {
+        showToast('No se aplica: el rol del candidato no encaja en la posición del miembro.',true);
+        renderAll();
+        return;
+      }
+      const faction=factionSwapDescription(candidate,target);
+      if(faction.breaksBonus&&!(comparison.candidateStars!==null&&comparison.targetStars!==null&&comparison.candidatePower!==null&&comparison.targetPower!==null&&comparison.candidateStars>comparison.targetStars&&comparison.candidatePower>comparison.targetPower)) {
+        showToast('Se conserva el bonus 4+1; para romperlo, el candidato debe superar claramente en estrellas y poder.',true);
+        renderAll();
+        return;
+      }
+      const currentSource=squadContaining(candidate.name);
+      if(currentSource>=0) {
+        if(currentSource===0) return;
+        const sourcePosition=Object.entries(state.squads[currentSource].slots).find(([,name])=>name===candidate.name)?.[0];
+        state.squads[currentSource].slots[sourcePosition]=target.name;
+        state.squads[currentSource].priorityOrder=[];
+      }
+      primary.slots[targetPosition]=candidate.name;
+      primary.priorityOrder=[];
+      persist();renderAll();
+      showToast(`${candidate.name} ocupa ahora la plaza de ${target.name}. Pruébalo en Campaña/Exploración antes de combates con riesgo.`);
     }
     function assignSuggestionSlots(heroes) {
       const slots={frontLeft:'',frontRight:'',rearLeft:'',rearCenter:'',rearRight:''};
@@ -1196,6 +1358,11 @@
       if(squadTab){selectedSquadIndex=Number(squadTab.dataset.index);document.getElementById('selectedSquad').value=String(selectedSquadIndex);renderHeroes();return;}
       const apply=event.target.closest('.apply-formation');
       if(apply&&!readOnly){applyFormation(apply.dataset.names);return;}
+      const replacement=event.target.closest('.apply-hero-replacement');
+      if(replacement&&!readOnly){
+        applyHeroReplacement(replacement.dataset.candidate,replacement.dataset.target,Number(replacement.dataset.source));
+        return;
+      }
       const priorityMove=event.target.closest('.priority-move');
       if(priorityMove&&!readOnly){
         const order=getUpgradeSuggestions().map(item=>item.key);

@@ -10,6 +10,8 @@ Abre `index.html` en un navegador moderno. La guía guarda tus datos en el almac
 
 En **Héroes y escuadrones** puedes registrar poder, nivel, estrellas, equipo y habilidades de cada héroe, y organizar hasta cuatro equipos de cinco plazas. Las sugerencias comparan el equilibrio de roles y el poder que hayas introducido; el bonus 4+1 de facción se muestra como +15% a vida, ataque y defensa. Las prioridades se pueden reordenar y se guardan junto con el resto de datos locales. Para añadir retratos más adelante, Admin permite configurar una URL HTTPS por héroe.
 
+Las recomendaciones de sustitución protegen el Escuadrón 1: la rareza no cuenta como motivo de cambio. Un candidato de los escuadrones secundarios debe igualar o superar al miembro principal de referencia en estrellas o poder registrado; además se muestran el encaje de posición y el efecto sobre la sinergia de facción. Las sustituciones requieren pulsar el botón y se recomienda probarlas primero en Campaña/Exploración o en combates sin riesgo de tropas. Los escuadrones secundarios se consideran equipos de recolección y rallies/refuerzos.
+
 ## Publicar con GitHub Pages
 
 1. En GitHub, abre **Settings → Pages**.
